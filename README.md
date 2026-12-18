@@ -1,28 +1,35 @@
-> **PUBLIC BUILD — 18 December 2026**  
-> STARFALL 4.13.3 is available as a standalone browser game. To play, download `index.html` from this repository and open it in a modern desktop browser.  
-> **Testing status:** static code and packaging checks passed; a full live-browser playthrough and CrazyGames Preview/cloud-save verification are still pending.
-
 # STARFALL: LAST SIGNAL
 
-A sci-fi action-survival browser game.
+A sci-fi action-survival browser game created by **Happy**.
 
-## Play
+## Play the public test build
 
-Open [index.html](./index.html) in a modern desktop browser, or use GitHub Pages after enabling it for the `main` branch and the repository root.
+**HTTPS play page:** https://raw.githack.com/helleontn-droid/starfall-public/main/index.html
 
-## Build included
+This is a public development preview served from the repository's `main` branch. New commits may take a few minutes to appear. It does not require a game account. The preview host is a third-party service and is not the permanent production host.
 
-- STARFALL 4.13.3 — CrazyGames-ready HTML5 build.
-- Eight playable races, campaign and additional game modes.
-- Local guest progress with CrazyGames Data Module integration when hosted on CrazyGames.
-- Browser localStorage fallback when the platform save module is unavailable.
+For a stable long-term address, GitHub Pages deployment is prepared in this repository. A repository administrator must enable **Settings → Pages → Build and deployment → Source: GitHub Actions** once. After the first successful deployment, the permanent site address will be:
+`https://helleontn-droid.github.io/starfall-public/`
 
-## Controls
+## Game
 
-The in-game menu and HUD show the available controls and skill bindings.
+- Sci-fi action-survival with five sectors and 50 waves.
+- Eight selectable characters / awakened bloodlines.
+- Boss encounters and progression.
+- Browser guest saves; optional co-op requires an internet connection.
 
-## Notes
+## First move to try
 
-The game is packaged as a standalone HTML file with its core assets embedded. The optional co-op feature requires an internet connection. A static code/packaging QA pass has been recorded; a full live-browser gameplay and platform-preview test is still needed.
+1. Select **BẮT ĐẦU NHIỆM VỤ**.
+2. Choose a game mode and a character.
+3. Move with **WASD** or the arrow keys. Press **SPACE** to dash. The ship automatically attacks the nearest target.
+
+Other controls: **E** energy pulse, **Q** missile, **R** ultimate.
+
+## Build and review status
+
+The game is a standalone HTML5 build in `index.html`. Static code checks are recorded in [QA_REPORT.md](./QA_REPORT.md). Browser playthrough, co-op networking, and platform SDK cloud-save behavior still need live testing.
+
+The CrazyGames SDK adapter is included, but STARFALL has **not** been approved or listed by CrazyGames. Yokily's listing is also pending its review.
 
 Created by Happy.
