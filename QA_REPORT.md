@@ -1,8 +1,14 @@
-# STARFALL: LAST SIGNAL 4.15.0 — QA report
+# STARFALL: LAST SIGNAL 4.16.0 — QA report
 
-Audit date: 2026-12-18
+Audit date: 2026-12-19
 
 ## Changes
+
+- Restored a two-option **PHI CƠ / ANIME** combat-form picker in the character selection screen. The selection is stored as `combatForm` in the existing hangar metadata and is loaded again when the account metadata is restored.
+- Restored the in-match ship renderer while retaining the existing illustrated Anime sprite renderer. Both visual forms use the same player movement, aiming, hitbox, combat and save systems.
+- Connected the three character seal levels to visible appearance upgrades. Tu Tiên's first seal adds a flying sword beneath the Anime character and a sword-like keel to the Ship; later seals add twin blades and a celestial orbit. Other bloodlines gain color-matched wing / halo components.
+- Added continuously animated environmental layers to mission cards and the route map: planet drift, orbital rings, moon movement, nebula clouds, travel-path motion, and a drifting pilot marker. Reduced-motion preferences disable these decorative loops.
+- Updated the application save version to 4.16.0. Existing save keys and the mandatory Google authentication flow were left in place.
 
 - Added mandatory Google sign-in using Supabase Auth OAuth with the PKCE flow.
 - A full-screen authentication gate blocks the menu and gameplay until the Google session is verified and the player's STARFALL profile/save bootstrap completes.
@@ -16,7 +22,7 @@ Audit date: 2026-12-18
 - Save requests include the last observed `updated_at`; the Edge Function checks for a newer server save and returns a conflict response rather than knowingly overwriting a newer copy. This is a read-then-write guard, not a fully atomic database compare-and-swap; a very narrow simultaneous-write race is not ruled out.
 - Graphics and sound preferences remain device-local. Signing out does not delete local browser progress.
 
-## Source review and checks for the 4.15.0 HTML
+## Source review and checks for the 4.16.0 HTML
 
 - Source review confirms the 4.15.0 build includes a visible-by-default full-screen Google sign-in gate.
 - The gate is hidden only after a Google user session is present, the profile bootstrap succeeds, and any save conflict has been resolved.
@@ -46,3 +52,10 @@ Audit date: 2026-12-18
 - Ultimate: R
 - The ship automatically attacks the nearest target.
 - The GitHub Pages workflow ran but failed at `actions/configure-pages@v5` because the repository does not yet have a GitHub Pages site enabled. This is a repository setting, not an HTML syntax/build failure. Set **Settings → Pages → Build and deployment → Source: GitHub Actions**, then rerun the workflow.
+
+
+## 4.16.0 verification notes
+
+- Static source checks confirmed both combat-form render paths, the form-picker event handler, per-account metadata persistence, seal-driven Ship / Anime visuals, and animated map-scene layers.
+- The inline JavaScript passed a syntax parse check after the update.
+- This was not a live browser playthrough. The mandatory Google sign-in provider still requires the owner-configured OAuth credentials described above; gameplay after sign-in and the visual animations should be verified in the deployed browser build.
