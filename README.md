@@ -6,7 +6,7 @@ A sci-fi action-survival browser game created by **Happy**.
 
 **HTTPS play page:** https://raw.githack.com/helleontn-droid/starfall-public/main/index.html
 
-This is a public development preview served from the repository's `main` branch. It does not require a game account to play. The preview host is a third-party service and is not the permanent production host.
+This is a public development preview served from the repository's `main` branch. A Google account is required to enter the game; the preview host is a third-party service and is not the permanent production host.
 
 For a stable long-term address, GitHub Pages deployment is prepared in this repository. A repository administrator must enable **Settings → Pages → Build and deployment → Source: GitHub Actions** once. After a successful deployment, the permanent site address will be:
 `https://helleontn-droid.github.io/starfall-public/`
@@ -16,15 +16,15 @@ For a stable long-term address, GitHub Pages deployment is prepared in this repo
 - Sci-fi action-survival with five sectors and 50 waves.
 - Eight selectable characters / awakened bloodlines.
 - Boss encounters and progression.
-- Browser guest saves; optional co-op requires an internet connection.
+- Google-authenticated player profiles and cloud saves; co-op requires an internet connection.
 
-## Save and account options — build 4.14.0
+## Sign-in and cloud saves — build 4.15.0
 
-- **Guest mode remains available.** Progress continues to save locally in the browser, so players do not have to sign in.
-- **Optional Google sign-in** is integrated through Supabase Auth. After the Google provider is configured in the Supabase dashboard, players can use the Google button in the main menu.
-- Google cloud saves include the existing hangar/meta data, the resumable run, auto-skip preference and best score. A signed-in player can request a manual sync or sign out; signing out does not delete the local save.
-- If both the current browser and Google account contain different progress, STARFALL asks which copy to keep and backs up both copies in the browser's IndexedDB before replacing local progress.
-- The CrazyGames Data Module adapter remains available on CrazyGames domains. Google sign-in is an additional option, not a replacement for guest play or the platform save path.
+- **Google sign-in is mandatory.** A full-screen identity gate blocks the main menu and gameplay until Supabase confirms a Google session and finishes loading the player's STARFALL profile.
+- Existing authenticated sessions may be restored on the same browser. If the session is missing or expired, the player must sign in with Google before continuing. There is no guest-play bypass.
+- Google cloud saves include hangar/meta data, the resumable run, auto-skip preference and best score. Manual sync and sign-out remain available; signing out does not delete local recovery data, but it locks the game until the next Google sign-in.
+- If this browser and the Google account contain different progress, STARFALL asks which copy to keep and backs up both snapshots in IndexedDB before replacing local progress.
+- The CrazyGames Data Module adapter remains in the codebase; Google authentication is still required before entering STARFALL.
 
 ### One-time Google OAuth configuration
 
@@ -55,7 +55,7 @@ Other controls: **E** energy pulse, **Q** missile, **R** ultimate.
 
 ## Build and review status
 
-The game is a standalone HTML5 build in `index.html`. Static code checks and known limitations are recorded in [QA_REPORT.md](./QA_REPORT.md). The Google OAuth client credentials have not yet been configured, so the Google sign-in flow still requires owner setup and a live OAuth test. Full browser gameplay, co-op networking, and platform SDK cloud-save behavior still need live testing.
+The game is a standalone HTML5 build in `index.html`. The mandatory Google sign-in gate is implemented, but the Google OAuth client credentials have not yet been configured, so players cannot complete sign-in until the owner finishes the Google Cloud and Supabase setup below. Full browser gameplay, co-op networking, the live OAuth flow, and platform SDK cloud-save behavior still need live testing. See [QA_REPORT.md](./QA_REPORT.md).
 
 The CrazyGames SDK adapter is included, but STARFALL has **not** been approved or listed by CrazyGames. Yokily's listing is also pending its review.
 
