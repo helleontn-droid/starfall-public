@@ -3797,7 +3797,14 @@ async function sfInitializeGoogleAccount(){
   }
  }catch(err){sfAuthGateError=err?.message||'Không thể khởi tạo hệ thống đăng nhập Google. Hãy tải lại trang hoặc kiểm tra kết nối.';sfAccountText('sfAccountHint',sfAuthGateError);sfUpdateAccountUi();console.warn('STARFALL Google account initialization:',err)}
 }
-void sfInitializeGoogleAccount();
+const sfStartGoogleAccount = () => {
+ sfInitializeGoogleAccount().catch(err => sfShowAccountError(err));
+};
+if(document.readyState === 'loading'){
+ document.addEventListener('DOMContentLoaded', sfStartGoogleAccount, { once:true });
+}else{
+ sfStartGoogleAccount();
+}
 
 
 })();
