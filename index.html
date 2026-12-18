@@ -2702,6 +2702,98 @@ function drawShipForm(x,y,a,tier=0,alpha=1,ghost=false){ctx.save();ctx.translate
  if(tier>=3){ctx.fillStyle=accent;ctx.beginPath();ctx.moveTo(-10,-11);ctx.lineTo(-29,-25);ctx.lineTo(-23,-8);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(-10,11);ctx.lineTo(-29,25);ctx.lineTo(-23,8);ctx.closePath();ctx.fill();}
  if(tier>=4){ctx.strokeStyle='rgba(255,232,160,.9)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(-1,0,31+Math.sin(elapsed*5)*2,-1.1,1.1);ctx.stroke();ctx.beginPath();ctx.moveTo(15,0);ctx.lineTo(29,-9);ctx.lineTo(24,0);ctx.lineTo(29,9);ctx.stroke();}
  ctx.shadowBlur=qualityMode==='high'?14:qualityMode==='balanced'?3:0;ctx.shadowColor=accent;ctx.fillStyle=accent;ctx.beginPath();ctx.moveTo(22+tier*2,0);ctx.lineTo(-13,-12);ctx.lineTo(-7,0);ctx.lineTo(-13,12);ctx.closePath();ctx.fill();ctx.fillStyle=tier>=2?'#fff0ff':'#3e7dd5';ctx.beginPath();ctx.moveTo(7,0);ctx.lineTo(-12,-7);ctx.lineTo(-8,0);ctx.lineTo(-12,7);ctx.closePath();ctx.fill();ctx.strokeStyle='#f0ffff';ctx.lineWidth=1.3;ctx.stroke();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(3,0,2.4+tier*.45,0,Math.PI*2);ctx.fill();ctx.restore();}
+function drawRaceShipForm(x,y,a,raceId,tier=0,alpha=1,ghost=false){
+ const id=RACE_ROSTER[raceId]?raceId:'cultivator',t=elapsed,pulse=1+Math.sin(t*7.5)*.12,level=Math.max(0,Math.min(4,tier));
+ const looks={
+  cultivator:{hull:'#edf7ec',mid:'#78b8a4',dark:'#285d5c',trim:'#f1d38a',glow:'#8ff5d7'},
+  demon:{hull:'#54243b',mid:'#a83b53',dark:'#1a1025',trim:'#ff9a80',glow:'#ff476d'},
+  angel:{hull:'#f4f1df',mid:'#8ccde8',dark:'#466e92',trim:'#ffe8a8',glow:'#b9f7ff'},
+  mecha:{hull:'#163a54',mid:'#2588a9',dark:'#081d32',trim:'#adfaff',glow:'#49e8ff'},
+  dragon:{hull:'#873a32',mid:'#e16b40',dark:'#341b2b',trim:'#ffc078',glow:'#ff7447'},
+  frost:{hull:'#e6faff',mid:'#75c9e5',dark:'#295c83',trim:'#d7ffff',glow:'#72eaff'},
+  reaper:{hull:'#342b55',mid:'#8663bb',dark:'#110e29',trim:'#d8b4ff',glow:'#ad82ff'},
+  tide:{hull:'#d8f7f4',mid:'#4ba9b3',dark:'#16485e',trim:'#b9fff2',glow:'#56e8dc'}
+ };
+ const p=looks[id],edge=p.trim;
+ ctx.save();ctx.translate(x,y);ctx.rotate(Number.isFinite(a)?a:0);ctx.globalAlpha=alpha;
+ const glow=ctx.createRadialGradient(-17,0,1,-17,0,58+level*4);glow.addColorStop(0,ghost?'rgba(145,235,255,.35)':p.glow+'99');glow.addColorStop(1,'rgba(20,40,90,0)');
+ ctx.fillStyle=glow;ctx.beginPath();ctx.ellipse(-13,0,64+level*5,42+level*3,0,0,Math.PI*2);ctx.fill();
+ // Twin ion exhausts and a moving engine plume.
+ const flame=ctx.createLinearGradient(-68,0,-20,0);flame.addColorStop(0,'rgba(80,230,255,0)');flame.addColorStop(.48,p.glow+'66');flame.addColorStop(1,'rgba(255,255,255,.82)');
+ ctx.save();ctx.globalAlpha*=.78;ctx.fillStyle=flame;
+ for(const side of [-1,1]){ctx.beginPath();ctx.moveTo(-23,side*4);ctx.quadraticCurveTo(-43,-side*8,-59-pulse*8,side*0);ctx.quadraticCurveTo(-43,side*8,-23,side*4);ctx.fill();}
+ ctx.restore();
+ // Race-specific wings define a different ship silhouette for every pilot.
+ function wing(side){
+  ctx.save();ctx.scale(1,side);
+  ctx.beginPath();
+  if(id==='cultivator'){
+   ctx.moveTo(7,5);ctx.bezierCurveTo(-1,17,-17,32,-39,28);ctx.quadraticCurveTo(-35,13,-18,5);ctx.lineTo(2,2);ctx.closePath();
+  }else if(id==='demon'){
+   ctx.moveTo(8,5);ctx.lineTo(-8,15);ctx.lineTo(-32,22);ctx.lineTo(-23,8);ctx.lineTo(-42,12);ctx.lineTo(-30,-2);ctx.lineTo(-10,-5);ctx.closePath();
+  }else if(id==='angel'){
+   ctx.moveTo(8,5);ctx.bezierCurveTo(-2,18,-8,36,-34,39);ctx.bezierCurveTo(-29,23,-29,9,-14,3);ctx.lineTo(2,1);ctx.closePath();
+  }else if(id==='mecha'){
+   ctx.moveTo(8,5);ctx.lineTo(-9,12);ctx.lineTo(-16,28);ctx.lineTo(-35,30);ctx.lineTo(-26,13);ctx.lineTo(-37,7);ctx.lineTo(-19,-3);ctx.closePath();
+  }else if(id==='dragon'){
+   ctx.moveTo(8,5);ctx.bezierCurveTo(-8,15,-13,31,-37,27);ctx.lineTo(-24,12);ctx.lineTo(-43,15);ctx.lineTo(-28,-3);ctx.lineTo(-10,-5);ctx.closePath();
+  }else if(id==='frost'){
+   ctx.moveTo(7,5);ctx.lineTo(-10,17);ctx.lineTo(-15,35);ctx.lineTo(-25,21);ctx.lineTo(-42,20);ctx.lineTo(-28,5);ctx.lineTo(-14,-3);ctx.closePath();
+  }else if(id==='reaper'){
+   ctx.moveTo(8,5);ctx.bezierCurveTo(-5,12,-10,31,-38,32);ctx.bezierCurveTo(-25,17,-31,2,-13,-7);ctx.quadraticCurveTo(-20,11,-7,12);ctx.closePath();
+  }else{
+   ctx.moveTo(8,5);ctx.bezierCurveTo(-4,17,-12,30,-37,25);ctx.bezierCurveTo(-26,17,-22,8,-40,4);ctx.bezierCurveTo(-24,-3,-10,-5,8,5);ctx.closePath();
+  }
+  const wingFill=ctx.createLinearGradient(-38,-4,8,30);wingFill.addColorStop(0,p.dark);wingFill.addColorStop(.48,p.mid);wingFill.addColorStop(1,p.hull);
+  ctx.fillStyle=wingFill;ctx.strokeStyle=edge;ctx.lineWidth=1.35;ctx.shadowColor=p.glow;ctx.shadowBlur=qualityMode==='high'?10:qualityMode==='balanced'?3:0;ctx.fill();ctx.stroke();
+  ctx.shadowBlur=0;ctx.strokeStyle='rgba(255,255,255,.58)';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(-29,side===1?20:20);ctx.quadraticCurveTo(-11,10,4,5);ctx.stroke();
+  ctx.restore();
+ }
+ wing(-1);wing(1);
+ // Central armored fuselage with a pointed nose, layered belly and bright cockpit.
+ const body=ctx.createLinearGradient(0,-15,0,15);body.addColorStop(0,p.hull);body.addColorStop(.42,p.mid);body.addColorStop(1,p.dark);
+ ctx.shadowColor=p.glow;ctx.shadowBlur=qualityMode==='high'?16:qualityMode==='balanced'?5:1;
+ ctx.fillStyle=body;ctx.strokeStyle=edge;ctx.lineWidth=1.7;ctx.beginPath();ctx.moveTo(37,0);ctx.quadraticCurveTo(22,-9,7,-12);ctx.lineTo(-18,-10);ctx.quadraticCurveTo(-30,-5,-32,0);ctx.quadraticCurveTo(-30,5,-18,10);ctx.lineTo(7,12);ctx.quadraticCurveTo(22,9,37,0);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.shadowBlur=0;
+ ctx.fillStyle=p.dark;ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(13,-5);ctx.quadraticCurveTo(25,0,13,5);ctx.lineTo(-11,5);ctx.lineTo(-17,0);ctx.lineTo(-11,-5);ctx.closePath();ctx.fill();ctx.stroke();
+ const glass=ctx.createLinearGradient(6,-7,12,7);glass.addColorStop(0,'#ffffff');glass.addColorStop(.28,p.glow);glass.addColorStop(1,p.dark);
+ ctx.fillStyle=glass;ctx.strokeStyle=edge;ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(8,0,7.4,5.8,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+ ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(8,-4);ctx.quadraticCurveTo(13,-1,10,3);ctx.stroke();
+ // Every craft has an individual signature module.
+ ctx.save();
+ if(id==='cultivator'){
+  ctx.strokeStyle='#f8e7b0';ctx.lineWidth=1.25;ctx.beginPath();ctx.arc(-1,0,9,-2.3,2.3);ctx.stroke();
+  for(const side of [-1,1]){ctx.fillStyle='#e6c77d';ctx.beginPath();ctx.moveTo(-18,side*7);ctx.lineTo(-23,side*15);ctx.lineTo(-12,side*9);ctx.closePath();ctx.fill();}
+ }else if(id==='demon'){
+  ctx.fillStyle='#ff745f';ctx.beginPath();ctx.moveTo(20,-5);ctx.lineTo(29,-14);ctx.lineTo(26,-3);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(20,5);ctx.lineTo(29,14);ctx.lineTo(26,3);ctx.closePath();ctx.fill();
+  for(const side of [-1,1]){ctx.fillStyle='#ffb18d';ctx.beginPath();ctx.arc(-24,side*12,2.2,0,Math.PI*2);ctx.fill();}
+ }else if(id==='angel'){
+  ctx.strokeStyle='#fff0bb';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(-4,0,15,20,.1,-1.2,1.2);ctx.stroke();
+  for(const side of [-1,1]){ctx.fillStyle='#fff7d8';ctx.beginPath();ctx.arc(-23,side*22,2.8,0,Math.PI*2);ctx.fill();}
+ }else if(id==='mecha'){
+  ctx.fillStyle='#0b2438';ctx.strokeStyle='#8ff7ff';ctx.lineWidth=1.2;
+  for(const side of [-1,1]){ctx.beginPath();ctx.roundRect(-22,side*13-3,14,6,2);ctx.fill();ctx.stroke();ctx.fillStyle='#b8ffff';ctx.fillRect(-17,side*13-1,5,2);ctx.fillStyle='#0b2438';}
+  ctx.strokeStyle='#d5ffff';ctx.beginPath();ctx.moveTo(-5,-6);ctx.lineTo(1,-9);ctx.lineTo(15,-6);ctx.moveTo(-5,6);ctx.lineTo(1,9);ctx.lineTo(15,6);ctx.stroke();
+ }else if(id==='dragon'){
+  for(const side of [-1,1]){ctx.strokeStyle='#ffd08a';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-10,side*8);ctx.quadraticCurveTo(-23,side*20,-34,side*18);ctx.stroke();ctx.fillStyle='#ff874f';ctx.beginPath();ctx.arc(-32,side*18,2.4,0,Math.PI*2);ctx.fill();}
+  ctx.strokeStyle='#fff0ad';ctx.beginPath();ctx.moveTo(17,0);ctx.lineTo(31,0);ctx.stroke();
+ }else if(id==='frost'){
+  ctx.strokeStyle='#f1ffff';ctx.lineWidth=1.2;for(const side of [-1,1]){ctx.beginPath();ctx.moveTo(-17,side*7);ctx.lineTo(-25,side*15);ctx.lineTo(-29,side*8);ctx.stroke();}
+  ctx.fillStyle='#f4ffff';ctx.beginPath();ctx.moveTo(-2,-4);ctx.lineTo(2,0);ctx.lineTo(-2,4);ctx.lineTo(-6,0);ctx.closePath();ctx.fill();
+ }else if(id==='reaper'){
+  ctx.strokeStyle='#d6baff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(-8,0,17,-1.1,1.1);ctx.stroke();ctx.strokeStyle='#ffffff';ctx.lineWidth=.8;ctx.beginPath();ctx.arc(-8,0,12,-1.05,1.05);ctx.stroke();
+ }else{
+  ctx.strokeStyle='#bafff4';ctx.lineWidth=1.5;for(const side of [-1,1]){ctx.beginPath();ctx.moveTo(-24,side*10);ctx.quadraticCurveTo(-8,side*18,8,side*9);ctx.stroke();}
+  ctx.fillStyle='#cafff7';ctx.beginPath();ctx.arc(-9,0,3,0,Math.PI*2);ctx.fill();
+ }
+ ctx.restore();
+ // Tier upgrades grow the native ship silhouette; none of these attachments are swords.
+ if(level>=1){ctx.strokeStyle=edge;ctx.globalAlpha=alpha*.82;ctx.lineWidth=1.6;for(const side of [-1,1]){ctx.beginPath();ctx.moveTo(-8,side*8);ctx.lineTo(-24,side*(17+level*2));ctx.lineTo(-35,side*(16+level*2));ctx.stroke();}}
+ if(level>=2){ctx.strokeStyle=p.glow;ctx.lineWidth=1.1;ctx.globalAlpha=alpha*.72;ctx.beginPath();ctx.ellipse(-2,0,43,25,Math.sin(t*1.1)*.06,t*.38,t*.38+Math.PI*1.48);ctx.stroke();for(let i=0;i<2;i++){const q=t*1.2+i*Math.PI;ctx.fillStyle=edge;ctx.beginPath();ctx.arc(Math.cos(q)*43,Math.sin(q)*25,2.2,0,Math.PI*2);ctx.fill();}}
+ if(level>=3){ctx.globalAlpha=alpha*.75;ctx.strokeStyle='#fff7d4';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(-3,0,51+Math.sin(t*4)*2,-.75,.75);ctx.stroke();}
+ if(level>=4){ctx.fillStyle=edge;for(const side of [-1,1]){ctx.beginPath();ctx.arc(-23,side*23,3.2,0,Math.PI*2);ctx.fill();}}
+ ctx.restore();
+}
 function drawTridentModel(scale=1){
  ctx.save();ctx.scale(scale,scale);ctx.lineCap='round';ctx.lineJoin='round';
  // The head is clearly separated into three swept prongs; the shaft stays slender and readable.
@@ -2952,9 +3044,10 @@ function drawSealShipParts(x,y,a,raceId,level){
  const race=RACE_ROSTER[raceId]||RACE_ROSTER.cultivator,color=race.color||'#8eeaff',tier=Math.min(3,level),t=elapsed;
  ctx.save();ctx.translate(x,y);ctx.rotate(a||0);ctx.globalCompositeOperation='screen';ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=color;ctx.fillStyle=color+'55';ctx.shadowColor=color;ctx.shadowBlur=qualityMode==='high'?15:qualityMode==='balanced'?5:1;
  if(raceId==='cultivator'){
-  if(tier>=1){ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-8,0);ctx.lineTo(-30,-2);ctx.lineTo(-62,0);ctx.lineTo(-30,2);ctx.closePath();ctx.fill();ctx.stroke();ctx.strokeStyle='#fff0c5';ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(-11,0);ctx.lineTo(-55,0);ctx.stroke();}
-  if(tier>=2){for(const side of [-1,1]){ctx.save();ctx.translate(-2,side*15);ctx.rotate(side*.20);ctx.lineWidth=2.3;ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(-22,-3);ctx.lineTo(-43,0);ctx.lineTo(-22,3);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}}
-  if(tier>=3){ctx.strokeStyle='#fff0bd';ctx.lineWidth=1.8;ctx.globalAlpha=.82;ctx.beginPath();ctx.ellipse(-2,0,49,25,Math.sin(t*1.2)*.08,t*.45,t*.45+Math.PI*1.72);ctx.stroke();for(let i=0;i<3;i++){const q=t*1.1+i*Math.PI*2/3;ctx.save();ctx.translate(Math.cos(q)*43,Math.sin(q)*22);ctx.rotate(q+Math.PI/2);ctx.beginPath();ctx.moveTo(7,0);ctx.lineTo(-7,-2);ctx.lineTo(-15,0);ctx.lineTo(-7,2);ctx.closePath();ctx.fill();ctx.restore();}}
+  // Tu tiên ship unlocks aerodynamic jade-and-gold winglets, never a flying sword.
+  if(tier>=1){for(const side of [-1,1]){ctx.beginPath();ctx.moveTo(-5,side*5);ctx.quadraticCurveTo(-22,side*13,-34,side*21);ctx.lineTo(-46,side*19);ctx.quadraticCurveTo(-30,side*6,-8,side*2);ctx.closePath();ctx.fill();ctx.stroke();ctx.strokeStyle='#fff0c5';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-12,side*5);ctx.quadraticCurveTo(-28,side*15,-42,side*18);ctx.stroke();ctx.strokeStyle=color;}}
+  if(tier>=2){ctx.strokeStyle='#f5d99a';ctx.lineWidth=1.8;ctx.beginPath();ctx.ellipse(-5,0,42,23,Math.sin(t*1.2)*.06,t*.42,t*.42+Math.PI*1.35);ctx.stroke();for(const side of [-1,1]){ctx.fillStyle='#fff0bd';ctx.beginPath();ctx.moveTo(-28,side*17);ctx.lineTo(-36,side*24);ctx.lineTo(-24,side*21);ctx.closePath();ctx.fill();}}
+  if(tier>=3){ctx.strokeStyle='#fff0bd';ctx.lineWidth=1.7;ctx.globalAlpha=.82;ctx.beginPath();ctx.arc(-2,0,53,Math.PI*.72,Math.PI*1.28);ctx.stroke();for(let i=0;i<4;i++){const q=t*1.1+i*Math.PI/2;ctx.fillStyle='#fff4d2';ctx.beginPath();ctx.arc(-2+Math.cos(q)*49,Math.sin(q)*25,2.5,0,Math.PI*2);ctx.fill();}}
  }else{
   if(tier>=1){ctx.lineWidth=2.4;for(const side of [-1,1]){ctx.beginPath();ctx.moveTo(-8,side*7);ctx.lineTo(-25,side*(20+Math.sin(t*3)*2));ctx.lineTo(-45,side*(25+Math.sin(t*3)*2));ctx.lineTo(-32,side*8);ctx.closePath();ctx.fill();ctx.stroke();}}
   if(tier>=2){ctx.lineWidth=3;for(const side of [-1,1]){ctx.beginPath();ctx.moveTo(-15,side*9);ctx.lineTo(-34,side*31);ctx.lineTo(-48,side*34);ctx.lineTo(-36,side*14);ctx.stroke();ctx.beginPath();ctx.arc(-35,side*29,4,0,Math.PI*2);ctx.fill();}}
@@ -2962,28 +3055,65 @@ function drawSealShipParts(x,y,a,raceId,level){
  }
  ctx.restore();
 }
+
 function drawSealAvatarAura(x,y,raceId,level){
  if(!level)return;
  const race=RACE_ROSTER[raceId]||RACE_ROSTER.angel,color=race.color||'#8eeaff',tier=Math.min(3,level),t=elapsed;
- ctx.save();ctx.translate(x,y);ctx.globalCompositeOperation='screen';ctx.strokeStyle=color;ctx.shadowColor=color;ctx.shadowBlur=qualityMode==='high'?14:qualityMode==='balanced'?4:0;ctx.globalAlpha=.5;
+ ctx.save();ctx.translate(x,y);ctx.globalCompositeOperation='screen';ctx.lineCap='round';ctx.lineJoin='round';
+ ctx.strokeStyle=color;ctx.shadowColor=color;ctx.shadowBlur=qualityMode==='high'?14:qualityMode==='balanced'?4:0;ctx.globalAlpha=.48;
  ctx.lineWidth=1.7;ctx.beginPath();ctx.ellipse(0,0,43+tier*3,50+tier*3,Math.sin(t*1.3)*.05,-1.1,1.1);ctx.stroke();
- if(tier>=2){for(const side of [-1,1]){ctx.beginPath();ctx.moveTo(side*15,-25);ctx.quadraticCurveTo(side*48,-51+Math.sin(t*3)*3,side*42,-8);ctx.stroke();}}
- if(tier>=3){for(let i=0;i<3;i++){const q=t*1.15+i*Math.PI*2/3;ctx.fillStyle=color;ctx.beginPath();ctx.arc(Math.cos(q)*52,Math.sin(q)*54,3.2,0,Math.PI*2);ctx.fill();}ctx.strokeStyle='#fff0bd';ctx.beginPath();ctx.ellipse(0,0,56,59,t*.08,Math.PI*1.05,Math.PI*1.95);ctx.stroke();}
+ if(raceId==='cultivator'){
+  ctx.strokeStyle='#f7df9f';ctx.lineWidth=1.25;ctx.globalAlpha=.72;
+  for(let i=0;i<3+tier;i++){const q=t*.55+i*Math.PI*2/(3+tier),rx=49+tier*4,ry=55+tier*3;ctx.save();ctx.translate(Math.cos(q)*rx,Math.sin(q)*ry);ctx.rotate(q);ctx.beginPath();ctx.moveTo(0,-4);ctx.lineTo(3,0);ctx.lineTo(0,4);ctx.lineTo(-3,0);ctx.closePath();ctx.stroke();ctx.restore();}
+  if(tier>=2){ctx.beginPath();ctx.ellipse(0,0,57,31,t*.18,t*.6,t*.6+Math.PI*1.25);ctx.stroke();}
+ }else if(raceId==='demon'){
+  ctx.strokeStyle='#ff7187';ctx.lineWidth=2;for(const side of [-1,1]){ctx.beginPath();ctx.moveTo(side*19,-29);ctx.quadraticCurveTo(side*43,-58+Math.sin(t*4)*3,side*36,-12);ctx.stroke();ctx.beginPath();ctx.arc(side*39,-19,3,0,Math.PI*2);ctx.stroke();}
+ }else if(raceId==='angel'){
+  ctx.strokeStyle='#fff0bd';ctx.lineWidth=2;for(const side of [-1,1]){ctx.beginPath();ctx.moveTo(side*17,-19);ctx.bezierCurveTo(side*52,-54,side*62,-20,side*37,3);ctx.stroke();ctx.beginPath();ctx.moveTo(side*22,-10);ctx.quadraticCurveTo(side*42,-34,side*49,-14);ctx.stroke();}
+  if(tier>=2){ctx.beginPath();ctx.ellipse(0,-42,19,7,0,Math.PI,Math.PI*2);ctx.stroke();}
+ }else if(raceId==='mecha'){
+  ctx.strokeStyle='#9cffff';ctx.lineWidth=1.6;for(const side of [-1,1]){ctx.strokeRect(side*33-5,-37,10,10);ctx.strokeRect(side*33-5,27,10,10);}ctx.beginPath();ctx.ellipse(0,0,56,56,t*.15,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=.7;ctx.beginPath();ctx.moveTo(-54,0);ctx.lineTo(-39,0);ctx.moveTo(54,0);ctx.lineTo(39,0);ctx.stroke();
+ }else if(raceId==='dragon'){
+  ctx.strokeStyle='#ffad65';ctx.lineWidth=2.1;for(const side of [-1,1]){ctx.beginPath();ctx.moveTo(side*18,18);ctx.bezierCurveTo(side*52,8+Math.sin(t*4)*3,side*43,-22,side*26,-29);ctx.stroke();ctx.beginPath();ctx.moveTo(side*27,-24);ctx.lineTo(side*36,-36);ctx.stroke();}
+ }else if(raceId==='frost'){
+  ctx.strokeStyle='#e5ffff';ctx.lineWidth=1.7;for(let i=0;i<6;i++){const q=t*.18+i*Math.PI/3,rx=52+tier*3,ry=57+tier*3;ctx.save();ctx.translate(Math.cos(q)*rx,Math.sin(q)*ry);ctx.rotate(q);ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(4,0);ctx.lineTo(0,8);ctx.lineTo(-4,0);ctx.closePath();ctx.stroke();ctx.restore();}
+ }else if(raceId==='reaper'){
+  ctx.strokeStyle='#c5a2ff';ctx.lineWidth=2.2;ctx.beginPath();ctx.arc(0,0,56+tier*4,-1.25,1.45);ctx.stroke();ctx.beginPath();ctx.arc(0,0,47,-1.05,1.15);ctx.stroke();for(let i=0;i<4;i++){const q=t*.6+i*Math.PI/2;ctx.beginPath();ctx.arc(Math.cos(q)*54,Math.sin(q)*54,2.2,0,Math.PI*2);ctx.stroke();}
+ }else if(raceId==='tide'){
+  ctx.strokeStyle='#a9fff4';ctx.lineWidth=2;for(let i=0;i<3;i++){ctx.beginPath();ctx.ellipse(0,0,48+i*7,32+i*8,Math.sin(t*.7+i)*.16,t*.45+i*.8,t*.45+i*.8+Math.PI*1.25);ctx.stroke();}
+ }
+ if(tier>=3){ctx.globalAlpha=.72;ctx.strokeStyle='#fff0bd';ctx.lineWidth=1.8;ctx.beginPath();ctx.ellipse(0,0,60,63,t*.08,Math.PI*1.05,Math.PI*1.95);ctx.stroke();}
  ctx.restore();
 }
+
 function drawNgKiemMount(x,y,a,level){
  if(level<1)return;
- const t=elapsed,bob=Math.sin(t*7.2)*1.8,color='#f4d18b',tier=Math.min(3,level);
- ctx.save();ctx.translate(x,y);ctx.rotate(Number.isFinite(a)?a:0);ctx.globalCompositeOperation='screen';ctx.lineCap='round';ctx.lineJoin='round';
- for(let i=0;i<(qualityMode==='high'?4:2);i++){ctx.globalAlpha=.22-i*.035;ctx.strokeStyle=i%2?'#fff4d2':'#f4d18b';ctx.lineWidth=1.2+i*.35;ctx.beginPath();ctx.moveTo(-76-i*10,bob+(i-1.5)*5+Math.sin(t*8+i)*2);ctx.quadraticCurveTo(-51-i*5,bob+(i-1)*3,-30,bob+(i-1)*2);ctx.stroke();}
- ctx.globalAlpha=.95;ctx.shadowColor=color;ctx.shadowBlur=qualityMode==='high'?17:qualityMode==='balanced'?6:1;
- const blade=ctx.createLinearGradient(-48,-5,42,5);blade.addColorStop(0,'#9c7440');blade.addColorStop(.32,'#fff0bf');blade.addColorStop(.78,'#fffdf0');blade.addColorStop(1,'#f4c96e');
- ctx.fillStyle=blade;ctx.strokeStyle='#fff4d7';ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(43,bob);ctx.lineTo(23,bob-4.8);ctx.lineTo(-43,bob-3.6);ctx.lineTo(-30,bob);ctx.lineTo(-43,bob+3.6);ctx.lineTo(23,bob+4.8);ctx.closePath();ctx.fill();ctx.stroke();
- ctx.strokeStyle='#b98a43';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-16,bob-9);ctx.lineTo(-16,bob+9);ctx.stroke();ctx.strokeStyle='#fff0c5';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-25,bob);ctx.lineTo(-42,bob);ctx.stroke();
- if(tier>=2){for(const side of [-1,1]){ctx.save();ctx.translate(-1,side*31+Math.sin(t*2.8+side)*2);ctx.rotate(side*.32);ctx.globalAlpha=.68;ctx.beginPath();ctx.moveTo(23,0);ctx.lineTo(-12,-2.5);ctx.lineTo(-32,0);ctx.lineTo(-12,2.5);ctx.closePath();ctx.fillStyle='#fff0bd';ctx.fill();ctx.stroke();ctx.restore();}}
- if(tier>=3){ctx.globalAlpha=.54;ctx.strokeStyle='#fff0bd';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(-2,bob,56,25,Math.sin(t*1.2)*.07,t*.4,t*.4+Math.PI*1.65);ctx.stroke();for(let i=0;i<3;i++){const q=t*1.1+i*Math.PI*2/3;ctx.beginPath();ctx.arc(Math.cos(q)*54,Math.sin(q)*23+bob,2.8,0,Math.PI*2);ctx.fillStyle='#fff8dc';ctx.fill();}}
+ const t=elapsed,bob=Math.sin(t*7.2)*1.5,color='#f4d18b',tier=Math.min(3,level);
+ ctx.save();ctx.translate(x,y+25+bob);ctx.rotate(Number.isFinite(a)?a:0);ctx.globalCompositeOperation='screen';ctx.lineCap='round';ctx.lineJoin='round';
+ // Soft jade-gold flight trail and a fine orbit that reads as cultivation energy, not a second hull.
+ for(let i=0;i<(qualityMode==='high'?5:3);i++){ctx.globalAlpha=.16-i*.018;ctx.strokeStyle=i%2?'#fff4d2':'#83e8d5';ctx.lineWidth=1.1+i*.25;ctx.beginPath();ctx.moveTo(-82-i*7,(i-2)*3+Math.sin(t*7+i)*1.4);ctx.bezierCurveTo(-55-i*4,(i-1)*2,-35,(i-1)*1,-16,0);ctx.stroke();}
+ ctx.globalAlpha=.94;ctx.shadowColor=color;ctx.shadowBlur=qualityMode==='high'?19:qualityMode==='balanced'?7:1;
+ // Hilt, pommel, braided grip and sculpted crossguard.
+ const grip=ctx.createLinearGradient(-48,-4,-12,4);grip.addColorStop(0,'#4b3325');grip.addColorStop(.45,'#c79e5e');grip.addColorStop(1,'#59402d');
+ ctx.fillStyle=grip;ctx.strokeStyle='#f8e5b4';ctx.lineWidth=1.15;ctx.beginPath();ctx.roundRect(-48,-3.8,33,7.6,3);ctx.fill();ctx.stroke();
+ ctx.strokeStyle='#fff0c7';ctx.lineWidth=1;for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(-44+i*5,-3);ctx.lineTo(-40+i*5,3);ctx.stroke();}
+ ctx.fillStyle='#e7c77e';ctx.beginPath();ctx.arc(-51,0,4.5,0,Math.PI*2);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#72e9dc';ctx.strokeStyle='#fff2c8';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-52,-3);ctx.lineTo(-57,-8);ctx.lineTo(-61,0);ctx.lineTo(-57,8);ctx.lineTo(-52,3);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle='#b98a4b';ctx.strokeStyle='#fff0c9';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-16,-13);ctx.quadraticCurveTo(-10,-3,-5,0);ctx.quadraticCurveTo(-10,3,-16,13);ctx.lineTo(-20,9);ctx.quadraticCurveTo(-13,0,-20,-9);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle='#8ce8d9';ctx.beginPath();ctx.moveTo(-13,-8);ctx.lineTo(-8,0);ctx.lineTo(-13,8);ctx.lineTo(-17,0);ctx.closePath();ctx.fill();
+ // Long, elegant double-bevel blade with a jade core, gold fuller and bright cutting edge.
+ const blade=ctx.createLinearGradient(-17,-7,-17,7);blade.addColorStop(0,'#8b663b');blade.addColorStop(.16,'#fff3c9');blade.addColorStop(.36,'#c2fff1');blade.addColorStop(.54,'#fafff2');blade.addColorStop(.76,'#d9b970');blade.addColorStop(1,'#7b5838');
+ ctx.fillStyle=blade;ctx.strokeStyle='#fff7dc';ctx.lineWidth=1.35;ctx.beginPath();ctx.moveTo(-8,-5.2);ctx.quadraticCurveTo(27,-7.2,64,-1.1);ctx.quadraticCurveTo(72,0,78,0);ctx.quadraticCurveTo(70,2,64,1.1);ctx.quadraticCurveTo(27,7.2,-8,5.2);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.strokeStyle='rgba(255,255,255,.98)';ctx.lineWidth=1.15;ctx.beginPath();ctx.moveTo(-4,-1.5);ctx.quadraticCurveTo(37,-3,73,0);ctx.stroke();
+ ctx.strokeStyle='#a7cba0';ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(0,1.3);ctx.quadraticCurveTo(35,3,65,.2);ctx.stroke();
+ // Tiny engraved star-runes run along the flat; each catches a moving glint.
+ for(let i=0;i<5;i++){const q=t*1.7+i*13;ctx.save();ctx.translate(7+i*12,Math.sin(q*.08)*.55);ctx.rotate(Math.PI/4);ctx.fillStyle='#fff5c9';ctx.globalAlpha=.5+.35*Math.sin(q);ctx.fillRect(-1.5,-1.5,3,3);ctx.restore();}
+ ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(8+((t*45)%54),0,1.8,0,Math.PI*2);ctx.fill();
+ if(tier>=2){ctx.globalAlpha=.5;ctx.strokeStyle='#fff0bd';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(4,0,59,14,Math.sin(t)*.06,t*.65,t*.65+Math.PI*1.55);ctx.stroke();for(const side of [-1,1]){ctx.fillStyle='#a4fff0';ctx.beginPath();ctx.moveTo(21,side*13);ctx.lineTo(15,side*22);ctx.lineTo(28,side*17);ctx.closePath();ctx.fill();}}
+ if(tier>=3){ctx.globalAlpha=.72;ctx.strokeStyle='#fff7d8';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(13,0,70,-.45,.45);ctx.stroke();ctx.fillStyle='#fff5c8';ctx.beginPath();ctx.arc(78,0,3.2,0,Math.PI*2);ctx.fill();}
  ctx.restore();
 }
+
 
 function drawShip(){
  if(!player||state==='menu')return;
@@ -3004,7 +3134,7 @@ function drawShip(){
   if(invuln>0){ctx.globalAlpha=.62;ctx.strokeStyle='rgba(255,220,235,.9)';ctx.lineWidth=1.8;ctx.beginPath();ctx.arc(player.x,player.y,31+Math.sin(elapsed*11)*1.6,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;}
   if(form==='ship'){
    const tier=Math.min(4,(player.pilotEvolution||0)+level);
-   drawShipForm(player.x,player.y,player.angle,tier,1,false);
+   drawRaceShipForm(player.x,player.y,player.angle,player.raceId||'cultivator',tier,1,false);
    drawSealShipParts(player.x,player.y,player.angle,player.raceId||'cultivator',level);
   }else{
    if(player.raceId==='cultivator'&&level>=1)drawNgKiemMount(player.x,player.y,player.visualMoveAngle,level);
