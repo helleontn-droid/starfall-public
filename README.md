@@ -1,3 +1,7 @@
+> **PUBLIC BUILD — 18 December 2026**  
+> STARFALL 4.13.3 is available as a standalone browser game. To play, download `index.html` from this repository and open it in a modern desktop browser.  
+> **Testing status:** static code and packaging checks passed; a full live-browser playthrough and CrazyGames Preview/cloud-save verification are still pending.
+
 # STARFALL: LAST SIGNAL
 
 A sci-fi action-survival browser game.
