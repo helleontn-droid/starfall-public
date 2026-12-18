@@ -18,7 +18,13 @@ For a stable long-term address, GitHub Pages deployment is prepared in this repo
 - Boss encounters and progression.
 - Google-authenticated player profiles and cloud saves; co-op requires an internet connection.
 
-## Sign-in and cloud saves — build 4.15.0
+## Gameplay visuals — build 4.16.0
+
+- The mission setup restores the **PHI CƠ / ANIME** combat-form choice; the selected form is saved in the player's existing hangar metadata and follows the account save flow.
+- Each of the three character seal layers adds visible combat-form details. Tu Tiên's first seal grants a flying-sword mount in Anime form and an awakened sword keel in Ship form; later seals add twin blades and a rotating celestial halo.
+- The mission cards and route map now include animated planets, moons, rings, nebula clouds, glowing travel paths and a moving pilot marker instead of relying only on a static map picture.
+
+## Sign-in and cloud saves — build 4.16.0
 
 - **Google sign-in is mandatory.** A full-screen identity gate blocks the main menu and gameplay until Supabase confirms a Google session and finishes loading the player's STARFALL profile.
 - Existing authenticated sessions may be restored on the same browser. If the session is missing or expired, the player must sign in with Google before continuing. There is no guest-play bypass.
