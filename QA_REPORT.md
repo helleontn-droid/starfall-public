@@ -35,7 +35,9 @@ Audit date: 2026-12-18
 - Edge Function `starfall-account` is active at version 10. It contains the authenticated profile-bootstrap action and a stale-save check for Google cloud writes.
 - The browser Google OAuth flow has not been validated end-to-end in a real Google session. Google OAuth Web Client ID/Secret and the application redirect allowlist must be configured/verified in Google Cloud and Supabase. These credentials were not supplied to this build session and have not been embedded in source.
 - Required Google OAuth callback URI: `https://vhxnixwpmkcxjszphtcr.supabase.co/auth/v1/callback`.
-- Add these application redirect URLs to Supabase Auth URL Configuration: `https://raw.githack.com/helleontn-droid/starfall-public/main/index.html` and, when enabled, `https://helleontn-droid.github.io/starfall-public/`.
+- Google OAuth Authorized JavaScript origins: `https://raw.githack.com` and, when GitHub Pages is enabled, `https://helleontn-droid.github.io`.
+- Add these exact application redirect URLs to Supabase Auth URL Configuration: `https://raw.githack.com/helleontn-droid/starfall-public/main/index.html` and, when enabled, `https://helleontn-droid.github.io/starfall-public/`.
+- The Google consent configuration should include `openid`, `email` and `profile`; STARFALL does not request Google Drive access.
 - A live sign-in, first-profile creation, save upload/download and two-device conflict scenario remain to be tested after Google provider setup.
 - Full browser gameplay playthrough, co-op networking, and CrazyGames Preview/Data Module sync have not been certified by these static checks.
 
