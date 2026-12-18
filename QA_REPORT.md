@@ -1,16 +1,31 @@
-# STARFALL 4.13.3 — QA report
+# STARFALL: LAST SIGNAL — QA report
 
-- Custom register/login UI and Supabase client calls removed.
-- First screen is the existing game menu.
-- Local save keys preserved: `starfallHangar_v2`, `starfallBigRun_v1`, `starfallAutoSkip`, `starfallBest`.
-- On CrazyGames domains, the HTML5 SDK v3 Data Module is initialized before game save reads.
-- If the platform Data Module is unavailable/disabled, browser localStorage remains the fallback.
-- Existing local saves are copied into the Data Module only when no STARFALL platform save exists.
-- Gameplay start/stop events are wired to game state transitions.
-- CrazyGames muteAudio setting is respected.
-- JavaScript: `node --check` passed.
-- HTML IDs: 136 unique IDs, no duplicates.
-- CrazyGames ZIP: valid, one root `index.html`, exact byte match to standalone HTML.
-- Browser playthrough and actual CrazyGames Preview/SDK cloud sync: not yet verified in a live CrazyGames preview.
+Audit date: 2026-12-18
 
-SHA-256: `91142930034956cddcbcf90e932b85897a1cf510b745d09e3c8d644c4793c446`
+## Static checks completed
+
+- The single inline JavaScript block passed a V8 syntax parse.
+- 138 unique HTML IDs were found; no duplicate IDs were found.
+- No external script is loaded directly by the HTML parser. The CrazyGames SDK and PeerJS are loaded only by their respective runtime paths.
+- The public document title and game name are now consistently **STARFALL: LAST SIGNAL**.
+- The visible build/version badge and premature "CrazyGames ready" wording were removed.
+- The internal save compatibility version remains unchanged to avoid unnecessarily invalidating existing browser saves.
+- HTML file size: 2,630,714 characters.
+
+## Findings / limitations
+
+- A few legacy optional DOM hooks still point to elements that are not in the current page: `saveStatusText`, `updateCenterOverlay`, and `updateMessage`. Their accesses are guarded, so they do not cause a startup syntax error. The backup-status text hook currently has no visible target element.
+- A full browser playthrough has not been performed in this environment. Gameplay, input handling, mobile layout, save/restore behavior, and co-op need live browser testing.
+- CrazyGames SDK initialization and cloud-save synchronization have not been verified in a CrazyGames Preview session.
+- Co-op depends on an external PeerJS service and WebRTC connectivity; this was not tested end-to-end.
+- Third-party public preview hosting is for review only. GitHub Pages is the intended stable host after its one-time repository setting is enabled.
+
+## Controls shown in the game
+
+- Move: WASD / arrow keys
+- Dash: SPACE
+- Energy pulse: E
+- Missile: Q
+- Ultimate: R
+- The ship automatically attacks the nearest target.
+
