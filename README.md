@@ -31,12 +31,17 @@ For a stable long-term address, GitHub Pages deployment is prepared in this repo
 Google sign-in will not complete until the project owner configures OAuth credentials:
 
 1. Create an OAuth 2.0 **Web application** client in Google Cloud.
-2. Add this authorized redirect URI to that Google OAuth client:
+2. Under **Authorized JavaScript origins**, add the origins used by the game:
+   - `https://raw.githack.com`
+   - `https://helleontn-droid.github.io` (when GitHub Pages is enabled)
+3. Under **Authorized redirect URIs**, add the Supabase callback:
    `https://vhxnixwpmkcxjszphtcr.supabase.co/auth/v1/callback`
-3. In Supabase → Authentication → Sign In / Providers → Google, enable Google and enter the Google Client ID and Client Secret.
-4. In Supabase → Authentication → URL Configuration, allow these application redirect URLs:
+4. In Supabase → Authentication → Sign In / Providers → Google, enable Google and enter the Google Client ID and Client Secret.
+5. In Supabase → Authentication → URL Configuration, allow these exact application redirect URLs:
    - `https://raw.githack.com/helleontn-droid/starfall-public/main/index.html`
-   - `https://helleontn-droid.github.io/starfall-public/` (for the future Pages host)
+   - `https://helleontn-droid.github.io/starfall-public/` (when GitHub Pages is enabled)
+
+The Google consent configuration should include the standard `openid`, `email` and `profile` scopes. STARFALL does not request Google Drive access.
 
 Never add the Google Client Secret or a Supabase service-role key to this repository or the game HTML. The browser uses only the project's publishable key.
 
