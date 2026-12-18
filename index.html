@@ -480,6 +480,20 @@ body.touch-game #mobileControls{display:block}
 @media(max-width:850px){.mode-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mode-card{min-height:220px}.mode-card-content{padding-top:70px}.gear-slots{grid-template-columns:repeat(2,minmax(0,1fr))}.gear-inventory{grid-template-columns:1fr}.menu-command-panel{grid-template-columns:1fr;width:97vw}.menu-map-column{max-height:38vh;overflow:auto}}
 @media(max-width:520px){.mode-select-bottom{align-items:stretch;flex-direction:column}.mode-confirm{width:100%;min-width:0}.mode-card{min-height:195px}.mode-card-content{padding:60px 10px 10px}.gear-card{grid-template-columns:68px minmax(0,1fr);gap:5px 9px;padding:8px}.gear-card .gear-art{width:66px;height:66px}.gear-card .gear-art svg{width:56px;height:56px}.gear-slot{grid-template-columns:48px minmax(0,1fr);padding:8px}.gear-slot .gear-art{width:46px;height:46px}.gear-slot .gear-art svg{width:40px;height:40px}}
 </style>
+<style>
+/* Mandatory Google authentication gate */
+#sfAuthGate{position:fixed!important;inset:0!important;z-index:10000!important;display:flex!important;align-items:center;justify-content:center;padding:22px;background:radial-gradient(ellipse at 50% 35%,rgba(22,75,112,.36),transparent 52%),rgba(2,6,18,.97);backdrop-filter:blur(16px)}
+#sfAuthGate.hidden{display:none!important}
+#sfAuthGate .sf-auth-panel{width:min(470px,100%);padding:clamp(24px,5vw,42px);text-align:center;border:1px solid rgba(109,247,255,.32);box-shadow:0 0 70px rgba(24,145,220,.16),inset 0 0 32px rgba(80,170,220,.045)}
+#sfAuthGate .sf-auth-symbol{width:62px;height:62px;margin:0 auto 20px;border:1px solid rgba(109,247,255,.45);border-radius:18px;display:grid;place-items:center;color:#8df5ff;font:900 27px Bahnschrift,'Segoe UI',sans-serif;box-shadow:0 0 28px rgba(67,208,255,.18)}
+#sfAuthGate .sf-auth-title{margin:9px 0 10px;font:900 clamp(22px,5vw,30px) Bahnschrift,'Segoe UI',sans-serif;letter-spacing:1.3px;color:#effbff}
+#sfAuthGate .sf-auth-copy{max-width:355px;margin:0 auto 22px;color:#9db4d0;font:13px/1.65 'Segoe UI',Arial,sans-serif}
+#sfGateStatus{margin:0 auto 9px;color:#8ef1ff;font:800 10px/1.5 Bahnschrift,'Segoe UI',sans-serif;letter-spacing:1.2px}
+#sfGateHint{max-width:370px;margin:14px auto 0;color:#839ab8;font:11px/1.6 'Segoe UI',Arial,sans-serif;overflow-wrap:anywhere}
+#sfAuthGate .sf-auth-actions{display:grid;gap:9px;max-width:330px;margin:0 auto}
+#sfAuthGate .sf-auth-actions .btn{width:100%;min-height:48px}
+#sfSaveChoiceOverlay{z-index:10001!important}
+</style>
 </head>
 <body>
 <canvas id="game"></canvas><div id="vignette"></div>
@@ -525,7 +539,7 @@ body.touch-game #mobileControls{display:block}
     <div class="sf-account-info">
      <span class="sf-account-kicker">STARFALL CLOUD VAULT</span>
      <b id="sfAccountStatus">ĐANG LƯU TRÊN THIẾT BỊ NÀY</b>
-     <span id="sfAccountHint">Đăng nhập Google để mang tiến trình sang máy khác. Chơi khách vẫn bình thường.</span>
+     <span id="sfAccountHint">Đăng nhập Google là bắt buộc để mở khóa game và đồng bộ tiến trình.</span>
     </div>
     <div class="sf-account-actions">
      <button class="btn secondary" id="sfGoogleLoginBtn" type="button">G&nbsp; ĐĂNG NHẬP GOOGLE</button>
@@ -590,6 +604,21 @@ body.touch-game #mobileControls{display:block}
     <button type="button" class="touch-action" data-touch-action="dash" aria-label="Lướt né"><b>⇢</b><small>DASH</small></button>
     <button type="button" class="touch-action" data-touch-action="missile" aria-label="Tên lửa"><b>Q</b><small>SALVO</small></button>
   </div>
+</div>
+
+<div class="overlay sf-auth-gate" id="sfAuthGate" role="dialog" aria-modal="true" aria-labelledby="sfAuthGateTitle">
+ <div class="panel sf-auth-panel">
+  <div class="sf-auth-symbol" aria-hidden="true">S</div>
+  <div class="logo-kicker">STARFALL · PILOT IDENTITY CHECK</div>
+  <h1 class="sf-auth-title" id="sfAuthGateTitle">ĐĂNG NHẬP ĐỂ VÀO GAME</h1>
+  <p class="sf-auth-copy">STARFALL yêu cầu tài khoản Google trước khi mở khóa trò chơi. Tiến trình của bạn sẽ được gắn với tài khoản để có thể tiếp tục trên thiết bị khác.</p>
+  <div id="sfGateStatus" aria-live="polite">YÊU CẦU ĐĂNG NHẬP GOOGLE</div>
+  <div class="sf-auth-actions">
+   <button class="btn primary" id="sfGateGoogleLoginBtn" type="button">G&nbsp; ĐĂNG NHẬP VỚI GOOGLE</button>
+   <button class="btn secondary hidden" id="sfGateRetryBtn" type="button">↻ THỬ KẾT NỐI LẠI</button>
+  </div>
+  <p id="sfGateHint" aria-live="polite">Bạn cần đăng nhập Google để tiếp tục. Không có chế độ chơi khách.</p>
+ </div>
 </div>
 
 <script>
@@ -665,7 +694,7 @@ const canvas=document.getElementById('game');let ctx=canvas.getContext('2d',{alp
 let VIEW_W=innerWidth,VIEW_H=innerHeight,W=VIEW_W*1.25,H=VIEW_H*1.25,DPR=1;
 let resizeTimer=0,resizeInitialized=false;function applyCanvasResize(){VIEW_W=innerWidth;VIEW_H=innerHeight;W=VIEW_W*1.25;H=VIEW_H*1.25;const cap=qualityMode==='high'?1.45:qualityMode==='performance'?.78:1.05;DPR=Math.min(devicePixelRatio||1,cap);canvas.width=Math.max(1,Math.floor(VIEW_W*DPR));canvas.height=Math.max(1,Math.floor(VIEW_H*DPR));canvas.style.width=VIEW_W+'px';canvas.style.height=VIEW_H+'px';ctx.setTransform(DPR/1.25,0,0,DPR/1.25,0,0)}function resize(){if(resizeTimer)clearTimeout(resizeTimer);if(!resizeInitialized){applyCanvasResize();resizeInitialized=true;return}const requestedW=innerWidth,requestedH=innerHeight;canvas.style.width=requestedW+'px';canvas.style.height=requestedH+'px';resizeTimer=setTimeout(()=>{resizeTimer=0;applyCanvasResize()},120)}addEventListener('resize',resize);resize();
 const $=id=>document.getElementById(id);function sfAccountStorageKey(key){return key;}
-const APP_VERSION='4.14.0';const SAVE_KEY='starfallBigRun_v1';const IDB_NAME='starfall-infinite-core';const IDB_STORE='vault';let autosaveClock=0,lobbyClock=0;let idbPromise=null;const keys={};let state='menu',last=0,elapsed=0,score=0,wave=1,level=1,xp=0,xpNeed=8,shake=0,muted=false,audio=null,autoSkip=true;try{muted=localStorage.getItem('starfallSound')==='off'}catch(e){}try{if(window.CrazyGames?.SDK?.game?.settings?.muteAudio)muted=true}catch(e){}try{autoSkip=localStorage.getItem('starfallAutoSkip')!=='false'}catch(e){autoSkip=true}
+const APP_VERSION='4.15.0';const SAVE_KEY='starfallBigRun_v1';const IDB_NAME='starfall-infinite-core';const IDB_STORE='vault';let autosaveClock=0,lobbyClock=0;let idbPromise=null;const keys={};let state='menu',last=0,elapsed=0,score=0,wave=1,level=1,xp=0,xpNeed=8,shake=0,muted=false,audio=null,autoSkip=true;try{muted=localStorage.getItem('starfallSound')==='off'}catch(e){}try{if(window.CrazyGames?.SDK?.game?.settings?.muteAudio)muted=true}catch(e){}try{autoSkip=localStorage.getItem('starfallAutoSkip')!=='false'}catch(e){autoSkip=true}
 let selectedRaceId='cultivator';let player,player2=null,enemies=[],bullets=[],enemyBullets=[],particles=[],orbs=[],stars=[],pickups=[],drones=[],missiles=[],blackHoles=[],lightningFx=[],pulseWaves=[],blastFx=[],dashEchoes=[],evolutionBursts=[],waterBolts=[],meteorStrikes=[],meteorBursts=[],arrows=[],prismBeams=[],tsunamiWaves=[],cycloneVortices=[],thermalProjectiles=[],meteorFireZones=[],lightningZones=[],raceEffects=[];let hudTick=0,fpsClock=0,fpsFrames=0,fpsValue=60;
 let MAX_WAVES=50;let spawnTimer=0,bossSpawned={},boss=null,autoPackActive=false,toastTimer=0,upgradesTaken={},invuln=0,kills=0,pendingLevels=0,pendingRelics=0,currentUpgradeMode='level',upgradeChoices=[],scrapEarnedThisRun=0;let waveMobTarget=20,waveSpawned=0,waveKills=0,baguaShockwaves=[];
 const multiplayer={role:'solo',peer:null,conn:null,code:'',connected:false,remoteKeys:{},pendingActions:[],guestInputClock:0,snapshotClock:0,lastNetState:0,lastWorldRewardNonce:''};let pendingPlayer2Restore=null,worldBossStartedKey='',worldBossRewardPacket=null,worldBossUiClock=0,worldBossClockCache=null,worldBossCheckClock=0,worldBossSkillDraft=null;
@@ -3420,7 +3449,7 @@ function exitToLobby(){
  try{if(localStorage.getItem(sfAccountStorageKey(SAVE_KEY)))$('continueBtn').classList.remove('hidden')}catch(e){}
  showToast('ĐÃ TRỞ VỀ ECHO-9 · TIẾN TRÌNH ĐÃ ĐƯỢC LƯU');
 }
-addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();if(multiplayer.role==='guest'){if(!e.repeat&&['Space','KeyE','KeyQ','KeyR'].includes(e.code))multiplayer.pendingActions.push(e.code)}else{if(e.code==='Space'&&!e.repeat)useDash();if(e.code==='KeyE'&&!e.repeat)usePulse();if(e.code==='KeyQ'&&!e.repeat)useMissileBurst();if(e.code==='KeyR'&&!e.repeat)useUltimate()}if(e.code==='Escape'){if(!$('settingsOverlay').classList.contains('hidden')){closeSettings();return}if(state==='playing'&&multiplayer.role!=='guest')pause();else if(state==='paused')resume()}});addEventListener('keyup',e=>keys[e.code]=false);
+addEventListener('keydown',e=>{if(!sfAccountReady){e.preventDefault();return;}keys[e.code]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();if(multiplayer.role==='guest'){if(!e.repeat&&['Space','KeyE','KeyQ','KeyR'].includes(e.code))multiplayer.pendingActions.push(e.code)}else{if(e.code==='Space'&&!e.repeat)useDash();if(e.code==='KeyE'&&!e.repeat)usePulse();if(e.code==='KeyQ'&&!e.repeat)useMissileBurst();if(e.code==='KeyR'&&!e.repeat)useUltimate()}if(e.code==='Escape'){if(!$('settingsOverlay').classList.contains('hidden')){closeSettings();return}if(state==='playing'&&multiplayer.role!=='guest')pause();else if(state==='paused')resume()}});addEventListener('keyup',e=>keys[e.code]=false);
 $('roomBtn').onclick=()=>{$('roomOverlay').classList.remove('hidden')};$('closeRoomBtn').onclick=()=>{$('roomOverlay').classList.add('hidden')};$('createRoomBtn').onclick=createRoom;$('joinRoomBtn').onclick=joinRoom;$('copyRoomBtn').onclick=()=>{navigator.clipboard?.writeText(multiplayer.code).then(()=>roomStatus('hostRoomStatus','ĐÃ SAO CHÉP MÃ PHÒNG')).catch(()=>roomStatus('hostRoomStatus','MÃ PHÒNG: '+multiplayer.code))};$('startBtn').onclick=()=>runWarpTransition('ĐANG GIẢI MÃ TUYẾN BAY',openRaceSelect);$('raceSelectBack').onclick=()=>{$('raceSelectOverlay').classList.add('hidden')};$('beginRunBtn').onclick=()=>{$('raceSelectOverlay').classList.add('hidden');runWarpTransition('WARP TO SECTOR 01',resetGame)};$('continueBtn').onclick=async()=>{const b=$('continueBtn');if(b)b.disabled=true;try{if(!await restoreRun())showToast('KHÔNG TÌM THẤY BẢN LƯU NHIỆM VỤ')}catch(err){console.error('Continue restore failed',err);showToast('KHÔI PHỤC THẤT BẠI · THỬ LẠI')}finally{if(b)b.disabled=false}};$('againBtn').onclick=resetGame;$('autoSkipBtn').onclick=()=>setAutoSkip(!autoSkip);$('hangarBtn').onclick=()=>{renderHangar();$('hangarOverlay').classList.remove('hidden')};$('hangarCloseBtn').onclick=()=>{$('hangarOverlay').classList.add('hidden')};$('equipmentBtn').onclick=()=>{renderEquipment();$('equipmentOverlay').classList.remove('hidden')};$('equipmentCloseBtn').onclick=()=>{$('equipmentOverlay').classList.add('hidden')};$('rerollBtn').onclick=()=>{if(player.rerolls<=0)return;player.rerolls--;renderUpgradeChoices();sound(400,.1,'triangle')};$('restartBtn').onclick=()=>{saveRunSnapshot(true);resetGame()};$('resumeBtn').onclick=resume;$('pauseSaveBtn').onclick=()=>{saveNow();showToast('TIẾN TRÌNH ĐÃ ĐƯỢC LƯU')};$('exitToLobbyBtn').onclick=exitToLobby;$('pauseMenuBtn').onclick=pause;$('menuBtn').onclick=()=>{$('endOverlay').classList.add('hidden');$('menu').classList.remove('hidden');setState('menu');$('bossHud').style.display='none'};$('howBtn').onclick=()=>{$('howText').classList.toggle('hidden')};$('qualityBtn').onclick=()=>{const order=['performance','balanced','high'];setQuality(order[(order.indexOf(qualityMode)+1)%order.length])};updateQualityButton();$('qualityBtn').title='Chuyển nhanh 3 mức đồ họa; có tùy chọn chi tiết trong CÀI ĐẶT.';$('soundBtn').textContent=muted?'♪ SOUND: OFF':'♪ SOUND: ON';$('soundBtn').onclick=()=>setMuted(!muted);updateSettingsUI();
 
 // Touch controls for mobile browser embeds (including CrazyIOGames): virtual stick maps to WASD.
@@ -3527,20 +3556,38 @@ const SF_ACCOUNT_ENDPOINT=SF_SUPABASE_URL+'/functions/v1/starfall-account';
 const SF_GOOGLE_SAVE_KEYS=[META_KEY,SAVE_KEY,'starfallAutoSkip','starfallBest'];
 let sfSupabase=null,sfAuthSession=null,sfAccountProfile=null,sfAccountUpdatedAt=null,sfAccountReady=false;
 let sfAccountHandlingUser='',sfAccountHandlePromise=null,sfAccountSyncTimer=0,sfAccountSyncBusy=false,sfAccountSyncQueued=false;
-let sfAccountConflictPending=null,sfAccountRestoreInProgress=false,sfAccountSuppressQueue=false;
+let sfAccountConflictPending=null,sfAccountRestoreInProgress=false,sfAccountSuppressQueue=false,sfAuthGateError='';
 
 function sfAccountText(id,value){const e=$(id);if(e)e.textContent=String(value??'')}
-function sfSetAccountBusy(busy){const login=$('sfGoogleLoginBtn'),sync=$('sfAccountSyncBtn');if(login)login.disabled=!!busy;if(sync)sync.disabled=!!busy}
+function sfSetAccountBusy(busy){const login=$('sfGoogleLoginBtn'),sync=$('sfAccountSyncBtn'),gateLogin=$('sfGateGoogleLoginBtn'),gateRetry=$('sfGateRetryBtn');if(login)login.disabled=!!busy;if(sync)sync.disabled=!!busy;if(gateLogin)gateLogin.disabled=!!busy;if(gateRetry)gateRetry.disabled=!!busy}
+function sfUpdateAuthGate(){
+ const gate=$('sfAuthGate');if(!gate)return;
+ const signed=!!(sfAuthSession&&sfAuthSession.user);
+ const conflict=!!sfAccountConflictPending;
+ const ready=signed&&sfAccountReady&&!conflict;
+ gate.classList.toggle('hidden',ready);
+ const login=$('sfGateGoogleLoginBtn'),retry=$('sfGateRetryBtn');
+ if(login)login.classList.toggle('hidden',signed);
+ if(retry)retry.classList.toggle('hidden',!signed||ready);
+ const status=!signed?'YÊU CẦU ĐĂNG NHẬP GOOGLE':conflict?'CẦN XÁC NHẬN BẢN LƯU':sfAuthGateError?'CHƯA THỂ XÁC MINH TÀI KHOẢN':'ĐANG XÁC MINH TÀI KHOẢN...';
+ const hint=!signed?'Đăng nhập Google là bắt buộc. STARFALL không mở chế độ khách.':conflict?'Hãy chọn bản tiến trình muốn giữ trong cửa sổ xác nhận đang mở.':sfAuthGateError?sfAuthGateError:(sfAccountReady?'Đã xác thực. Đang mở STARFALL...':'Đang kiểm tra hồ sơ và đồng bộ tiến trình của bạn.');
+ sfAccountText('sfGateStatus',status);sfAccountText('sfGateHint',hint);
+}
 function sfUpdateAccountUi(){
  const signed=!!(sfAuthSession&&sfAuthSession.user);
  const login=$('sfGoogleLoginBtn'),sync=$('sfAccountSyncBtn'),logout=$('sfAccountLogoutBtn');
  if(login)login.classList.toggle('hidden',signed);
  if(sync)sync.classList.toggle('hidden',!signed);
  if(logout)logout.classList.toggle('hidden',!signed);
- if(!signed){sfAccountText('sfAccountStatus','ĐANG LƯU TRÊN THIẾT BỊ NÀY');sfAccountText('sfAccountHint','Đăng nhập Google để mang tiến trình sang máy khác. Chơi khách vẫn bình thường.');return}
- const email=sfAuthSession.user.email||'Tài khoản Google';
- sfAccountText('sfAccountStatus',sfAccountConflictPending?'CẦN CHỌN BẢN SAVE':('ĐÃ KẾT NỐI · '+email));
- sfAccountText('sfAccountHint',sfAccountConflictPending?'Hai nơi có tiến trình khác nhau. Chọn bản muốn giữ để tránh ghi đè nhầm.':(sfAccountReady?'Save tự đồng bộ lên Google sau khi tiến trình thay đổi.':'Đang xác minh hồ sơ và chuẩn bị đồng bộ...'));
+ if(!signed){
+  sfAccountText('sfAccountStatus','CHƯA ĐĂNG NHẬP GOOGLE');
+  sfAccountText('sfAccountHint','Đăng nhập Google bắt buộc để mở khóa trò chơi và đồng bộ tiến trình.');
+ }else{
+  const email=sfAuthSession.user.email||'Tài khoản Google';
+  sfAccountText('sfAccountStatus',sfAccountConflictPending?'CẦN CHỌN BẢN SAVE':('ĐÃ KẾT NỐI · '+email));
+  sfAccountText('sfAccountHint',sfAccountConflictPending?'Hai nơi có tiến trình khác nhau. Chọn bản muốn giữ để tránh ghi đè nhầm.':(sfAccountReady?'Save tự đồng bộ lên Google sau khi tiến trình thay đổi.':'Đang xác minh hồ sơ và chuẩn bị đồng bộ...'));
+ }
+ sfUpdateAuthGate();
 }
 function sfLoadSupabaseSdk(){
  if(window.supabase?.createClient)return Promise.resolve(true);
@@ -3566,7 +3613,7 @@ function sfEnsureSupabase(){
 }
 async function sfGoogleLogin(){
  try{
-  sfSetAccountBusy(true);sfAccountText('sfAccountStatus','ĐANG MỞ ĐĂNG NHẬP GOOGLE...');
+  sfAuthGateError='';sfSetAccountBusy(true);sfAccountText('sfAccountStatus','ĐANG MỞ ĐĂNG NHẬP GOOGLE...');sfUpdateAuthGate();
   if(!await sfLoadSupabaseSdk())throw new Error('Không tải được thư viện đăng nhập từ CDN. Hãy thử lại khi có Internet.');
   const client=sfEnsureSupabase();
   const redirectTo=window.location.origin+window.location.pathname;
@@ -3576,10 +3623,12 @@ async function sfGoogleLogin(){
 }
 function sfShowAccountError(err){
  const message=err?.message||String(err||'Lỗi đăng nhập không xác định.');
+ sfAuthGateError=message;
  console.error('STARFALL Google account:',err);
  sfAccountText('sfAccountStatus','CHƯA KẾT NỐI GOOGLE');
  sfAccountText('sfAccountHint',message+' Nếu báo provider chưa bật, cần cấu hình Google OAuth trong Supabase.');
- showToast('GOOGLE SAVE · '+message.slice(0,90));
+ sfUpdateAccountUi();
+ showToast('GOOGLE LOGIN · '+message.slice(0,90));
 }
 async function sfAccountRequest(action,extra={},session=sfAuthSession){
  if(!session?.access_token)throw new Error('Phiên đăng nhập đã hết hạn. Hãy đăng nhập Google lại.');
@@ -3669,7 +3718,7 @@ async function sfResolveSaveConflict(choice){
  }finally{sfAccountSyncBusy=false;sfSetAccountBusy(false);sfUpdateAccountUi()}
 }
 async function sfHandleGoogleSession(session){
- if(!session?.user)return;sfAuthSession=session;sfUpdateAccountUi();
+ if(!session?.user)return;sfAuthSession=session;sfAuthGateError='';sfUpdateAccountUi();
  if(sfAccountHandlingUser===session.user.id&&sfAccountReady)return;
  if(sfAccountHandlePromise)return sfAccountHandlePromise;
  sfAccountHandlePromise=(async()=>{
@@ -3719,7 +3768,10 @@ async function sfSignOutGoogle(){
 }
 async function sfInitializeGoogleAccount(){
  const login=$('sfGoogleLoginBtn'),sync=$('sfAccountSyncBtn'),logout=$('sfAccountLogoutBtn');
+ const gateLogin=$('sfGateGoogleLoginBtn'),gateRetry=$('sfGateRetryBtn');
  if(login)login.onclick=sfGoogleLogin;
+ if(gateLogin)gateLogin.onclick=sfGoogleLogin;
+ if(gateRetry)gateRetry.onclick=()=>{sfAuthGateError='';if(sfAuthSession?.user)sfHandleGoogleSession(sfAuthSession).catch(err=>sfShowAccountError(err));else sfGoogleLogin()};
  if(sync)sync.onclick=()=>{if(sfAccountConflictPending)sfOpenSaveConflict(sfAccountConflictPending.local,sfAccountConflictPending.cloud,sfAccountConflictPending.updatedAt);else sfSyncGoogleSave(false).catch(err=>sfShowAccountError(err))};
  if(logout)logout.onclick=sfSignOutGoogle;
  $('sfCloudUseDeviceBtn').onclick=()=>sfResolveSaveConflict('device');
@@ -3731,7 +3783,7 @@ async function sfInitializeGoogleAccount(){
   const client=sfEnsureSupabase();
   const {data,error}=await client.auth.getSession();if(error)throw error;
   if(data.session)await sfHandleGoogleSession(data.session);
- }catch(err){sfAccountText('sfAccountHint','Save cục bộ vẫn hoạt động. Đăng nhập Google cần cấu hình OAuth và kết nối Internet.');console.warn('STARFALL Google account initialization:',err)}
+ }catch(err){sfAuthGateError=err?.message||'Không thể khởi tạo hệ thống đăng nhập Google. Hãy tải lại trang hoặc kiểm tra kết nối.';sfAccountText('sfAccountHint',sfAuthGateError);sfUpdateAccountUi();console.warn('STARFALL Google account initialization:',err)}
 }
 void sfInitializeGoogleAccount();
 
