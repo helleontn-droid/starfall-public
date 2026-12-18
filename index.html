@@ -3604,7 +3604,7 @@ function sfLoadSupabaseSdk(){
 function sfEnsureSupabase(){
  if(sfSupabase)return sfSupabase;
  if(!window.supabase?.createClient)throw new Error('Không tải được thư viện đăng nhập. Hãy kiểm tra kết nối Internet rồi thử lại.');
- sfSupabase=window.supabase.createClient(SF_SUPABASE_URL,SF_SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}});
+ sfSupabase=window.supabase.createClient(SF_SUPABASE_URL,SF_SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,flowType:'pkce'}});
  sfSupabase.auth.onAuthStateChange((event,session)=>{
   if(session){sfAuthSession=session;sfUpdateAccountUi();setTimeout(()=>sfHandleGoogleSession(session).catch(err=>sfShowAccountError(err)),0)}
   else if(event==='SIGNED_OUT'){sfAuthSession=null;sfAccountProfile=null;sfAccountUpdatedAt=null;sfAccountReady=false;sfAccountHandlingUser='';sfAccountConflictPending=null;sfUpdateAccountUi()}
@@ -3781,8 +3781,20 @@ async function sfInitializeGoogleAccount(){
  try{
   if(!await sfLoadSupabaseSdk())throw new Error('Thư viện Google save không tải được. Game vẫn chơi và lưu cục bộ bình thường.');
   const client=sfEnsureSupabase();
-  const {data,error}=await client.auth.getSession();if(error)throw error;
-  if(data.session)await sfHandleGoogleSession(data.session);
+  // Explicitly exchange the PKCE callback code on the game page before reading the session.
+  // This keeps the callback handoff deterministic on static hosts such as raw.githack.com.
+  const callbackUrl=new URL(window.location.href);
+  const authCode=callbackUrl.searchParams.get('code');
+  if(authCode){
+   const {data,error}=await client.auth.exchangeCodeForSession(authCode);if(error)throw error;
+   callbackUrl.searchParams.delete('code');
+   callbackUrl.searchParams.delete('state');
+   history.replaceState(history.state,'',callbackUrl.pathname+callbackUrl.search+callbackUrl.hash);
+   if(data.session)await sfHandleGoogleSession(data.session);
+  }else{
+   const {data,error}=await client.auth.getSession();if(error)throw error;
+   if(data.session)await sfHandleGoogleSession(data.session);
+  }
  }catch(err){sfAuthGateError=err?.message||'Không thể khởi tạo hệ thống đăng nhập Google. Hãy tải lại trang hoặc kiểm tra kết nối.';sfAccountText('sfAccountHint',sfAuthGateError);sfUpdateAccountUi();console.warn('STARFALL Google account initialization:',err)}
 }
 void sfInitializeGoogleAccount();
