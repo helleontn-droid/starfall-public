@@ -47,3 +47,4 @@ Audit date: 2026-12-18
 - Missile: Q
 - Ultimate: R
 - The ship automatically attacks the nearest target.
+- The GitHub Pages workflow ran but failed at `actions/configure-pages@v5` because the repository does not yet have a GitHub Pages site enabled. This is a repository setting, not an HTML syntax/build failure. Set **Settings → Pages → Build and deployment → Source: GitHub Actions**, then rerun the workflow.
