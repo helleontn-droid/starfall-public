@@ -405,6 +405,25 @@ body.touch-game #mobileControls{display:block}
 .upgrade-card:hover{transform:translateY(-3px);box-shadow:0 10px 27px rgba(62,180,255,.18),inset 0 1px rgba(255,255,255,.1)}
 @media(max-width:760px){.upgrade-card{min-height:220px;padding:11px}.upgrade-card-top{grid-template-columns:46px minmax(0,1fr) auto;gap:7px}.upgrade-icon-wrap{width:44px;height:44px}.upgrade-icon{font-size:23px}.upgrade-card .upgrade-name{font-size:10px}.upgrade-desc{font-size:10px;min-height:52px}}
 
+
+/* STARFALL 4.14.0 — Google account cloud-save panel */
+.sf-account-card{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:15px 0 0;padding:13px 14px;border:1px solid rgba(109,247,255,.22);border-radius:12px;background:linear-gradient(110deg,rgba(9,31,54,.78),rgba(20,18,52,.72));box-shadow:inset 0 0 20px rgba(85,170,255,.045)}
+.sf-account-info{min-width:0;display:flex;flex-direction:column;gap:4px}
+.sf-account-kicker{font:800 8px 'Bahnschrift SemiBold','Segoe UI',sans-serif;letter-spacing:2px;color:#75cfe8}
+#sfAccountStatus{font:800 12px 'Bahnschrift SemiBold','Segoe UI',sans-serif;letter-spacing:.6px;color:#edfaff;overflow-wrap:anywhere}
+#sfAccountHint{font:10px 'Segoe UI',Arial,sans-serif;color:#8fa9c8;line-height:1.45}
+.sf-account-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap;flex:0 0 auto}
+.sf-account-actions .btn{min-width:0;padding:10px 13px;font-size:9px;letter-spacing:1px;min-height:38px}
+#sfAccountSyncBtn{border-color:rgba(109,247,255,.42);color:#a8f6ff}
+.sf-save-choice-panel{width:min(560px,94vw);text-align:left;border:1px solid rgba(109,247,255,.32);box-shadow:0 0 60px rgba(25,150,255,.18)}
+.sf-save-choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.sf-save-choice{padding:13px;border:1px solid rgba(130,190,235,.22);border-radius:10px;background:rgba(7,20,42,.72);min-width:0}
+.sf-save-choice b{display:block;font:800 10px 'Bahnschrift SemiBold','Segoe UI',sans-serif;color:#dff8ff;letter-spacing:1px;margin-bottom:7px}
+.sf-save-choice span{display:block;color:#8fa9c8;font:10px/1.5 'Segoe UI',Arial,sans-serif;overflow-wrap:anywhere}
+.sf-save-choice-grid .btn{width:100%;min-width:0;padding:12px 8px;font-size:9px;letter-spacing:.7px}
+.sf-save-choice-note{color:#839bbb;font:10px/1.5 'Segoe UI',Arial,sans-serif;margin:8px 0 0}
+@media(max-width:520px){.sf-account-card{align-items:stretch;flex-direction:column;gap:10px;padding:11px}.sf-account-actions{justify-content:stretch}.sf-account-actions .btn{flex:1}.sf-save-choice-grid{grid-template-columns:1fr}.sf-save-choice-grid .btn{min-height:42px}}
+
 </style>
 
 <style id="starfall-race-art-rework-v421">
@@ -502,7 +521,19 @@ body.touch-game #mobileControls{display:block}
     <button class="btn secondary" id="howBtn">⌁ HƯỚNG DẪN</button>
    </div>
    <div id="howText" class="hidden" style="max-width:560px;margin:14px auto 0;text-align:left;color:#9db3d2;line-height:1.7">Di chuyển: <b>WASD / phím mũi tên</b> · Né: <b>SPACE</b> · Xung năng lượng: <b>E</b> · Tên lửa: <b>Q</b> · Ultimate: <b>R</b>. Tàu tự động tấn công mục tiêu gần nhất. Trên điện thoại, dùng cần ảo và các nút kỹ năng ở hai góc màn hình. Sống sót qua 50 wave, hạ boss mỗi 10 wave và thu thập nâng cấp.</div>
-   <div class="meta-row"><span>BEST SCORE <b id="bestScore">0</b></span><span>MODE <b>ROGUE SURVIVAL</b></span></div>
+   <div class="sf-account-card" id="sfAccountCard" aria-live="polite">
+    <div class="sf-account-info">
+     <span class="sf-account-kicker">STARFALL CLOUD VAULT</span>
+     <b id="sfAccountStatus">ĐANG LƯU TRÊN THIẾT BỊ NÀY</b>
+     <span id="sfAccountHint">Đăng nhập Google để mang tiến trình sang máy khác. Chơi khách vẫn bình thường.</span>
+    </div>
+    <div class="sf-account-actions">
+     <button class="btn secondary" id="sfGoogleLoginBtn" type="button">G&nbsp; ĐĂNG NHẬP GOOGLE</button>
+     <button class="btn secondary hidden" id="sfAccountSyncBtn" type="button">↻ ĐỒNG BỘ NGAY</button>
+     <button class="btn secondary hidden" id="sfAccountLogoutBtn" type="button">ĐĂNG XUẤT</button>
+    </div>
+   </div>
+      <div class="meta-row"><span>BEST SCORE <b id="bestScore">0</b></span><span>MODE <b>ROGUE SURVIVAL</b></span></div>
    <div class="controls"><span class="control"><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span> MOVE</span><span class="control"><span class="key">SPACE</span> DASH</span><span class="control"><span class="key">E</span> PULSE</span><span class="control"><span class="key">Q</span> MISSILE</span><span class="control"><span class="key">R</span> ULTIMATE</span></div>
   </section>
   <aside class="menu-map-column">
@@ -634,7 +665,7 @@ const canvas=document.getElementById('game');let ctx=canvas.getContext('2d',{alp
 let VIEW_W=innerWidth,VIEW_H=innerHeight,W=VIEW_W*1.25,H=VIEW_H*1.25,DPR=1;
 let resizeTimer=0,resizeInitialized=false;function applyCanvasResize(){VIEW_W=innerWidth;VIEW_H=innerHeight;W=VIEW_W*1.25;H=VIEW_H*1.25;const cap=qualityMode==='high'?1.45:qualityMode==='performance'?.78:1.05;DPR=Math.min(devicePixelRatio||1,cap);canvas.width=Math.max(1,Math.floor(VIEW_W*DPR));canvas.height=Math.max(1,Math.floor(VIEW_H*DPR));canvas.style.width=VIEW_W+'px';canvas.style.height=VIEW_H+'px';ctx.setTransform(DPR/1.25,0,0,DPR/1.25,0,0)}function resize(){if(resizeTimer)clearTimeout(resizeTimer);if(!resizeInitialized){applyCanvasResize();resizeInitialized=true;return}const requestedW=innerWidth,requestedH=innerHeight;canvas.style.width=requestedW+'px';canvas.style.height=requestedH+'px';resizeTimer=setTimeout(()=>{resizeTimer=0;applyCanvasResize()},120)}addEventListener('resize',resize);resize();
 const $=id=>document.getElementById(id);function sfAccountStorageKey(key){return key;}
-const APP_VERSION='4.13.3';const SAVE_KEY='starfallBigRun_v1';const IDB_NAME='starfall-infinite-core';const IDB_STORE='vault';let autosaveClock=0,lobbyClock=0;let idbPromise=null;const keys={};let state='menu',last=0,elapsed=0,score=0,wave=1,level=1,xp=0,xpNeed=8,shake=0,muted=false,audio=null,autoSkip=true;try{muted=localStorage.getItem('starfallSound')==='off'}catch(e){}try{if(window.CrazyGames?.SDK?.game?.settings?.muteAudio)muted=true}catch(e){}try{autoSkip=localStorage.getItem('starfallAutoSkip')!=='false'}catch(e){autoSkip=true}
+const APP_VERSION='4.14.0';const SAVE_KEY='starfallBigRun_v1';const IDB_NAME='starfall-infinite-core';const IDB_STORE='vault';let autosaveClock=0,lobbyClock=0;let idbPromise=null;const keys={};let state='menu',last=0,elapsed=0,score=0,wave=1,level=1,xp=0,xpNeed=8,shake=0,muted=false,audio=null,autoSkip=true;try{muted=localStorage.getItem('starfallSound')==='off'}catch(e){}try{if(window.CrazyGames?.SDK?.game?.settings?.muteAudio)muted=true}catch(e){}try{autoSkip=localStorage.getItem('starfallAutoSkip')!=='false'}catch(e){autoSkip=true}
 let selectedRaceId='cultivator';let player,player2=null,enemies=[],bullets=[],enemyBullets=[],particles=[],orbs=[],stars=[],pickups=[],drones=[],missiles=[],blackHoles=[],lightningFx=[],pulseWaves=[],blastFx=[],dashEchoes=[],evolutionBursts=[],waterBolts=[],meteorStrikes=[],meteorBursts=[],arrows=[],prismBeams=[],tsunamiWaves=[],cycloneVortices=[],thermalProjectiles=[],meteorFireZones=[],lightningZones=[],raceEffects=[];let hudTick=0,fpsClock=0,fpsFrames=0,fpsValue=60;
 let MAX_WAVES=50;let spawnTimer=0,bossSpawned={},boss=null,autoPackActive=false,toastTimer=0,upgradesTaken={},invuln=0,kills=0,pendingLevels=0,pendingRelics=0,currentUpgradeMode='level',upgradeChoices=[],scrapEarnedThisRun=0;let waveMobTarget=20,waveSpawned=0,waveKills=0,baguaShockwaves=[];
 const multiplayer={role:'solo',peer:null,conn:null,code:'',connected:false,remoteKeys:{},pendingActions:[],guestInputClock:0,snapshotClock:0,lastNetState:0,lastWorldRewardNonce:''};let pendingPlayer2Restore=null,worldBossStartedKey='',worldBossRewardPacket=null,worldBossUiClock=0,worldBossClockCache=null,worldBossCheckClock=0,worldBossSkillDraft=null;
@@ -654,10 +685,10 @@ const metaModules=[
 function openSaveDB(){if(idbPromise)return idbPromise;if(!window.indexedDB)return Promise.resolve(null);idbPromise=new Promise(resolve=>{try{const req=window.indexedDB.open(IDB_NAME,1);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains(IDB_STORE))db.createObjectStore(IDB_STORE)};req.onsuccess=()=>resolve(req.result);req.onerror=()=>resolve(null)}catch(e){resolve(null)}});return idbPromise}
 function idbWrite(key,value){if(sfCrazyGamesDataActive)return;openSaveDB().then(db=>{if(!db)return;try{const tx=db.transaction(IDB_STORE,'readwrite');tx.objectStore(IDB_STORE).put(value,sfAccountStorageKey(key))}catch(e){}})}
 function idbRead(key){if(sfCrazyGamesDataActive)return Promise.resolve(null);return openSaveDB().then(db=>new Promise(resolve=>{if(!db)return resolve(null);try{const req=db.transaction(IDB_STORE,'readonly').objectStore(IDB_STORE).get(sfAccountStorageKey(key));req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>resolve(null)}catch(e){resolve(null)}}))}
-function saveMeta(){try{localStorage.setItem(sfAccountStorageKey(META_KEY),JSON.stringify(meta));idbWrite('meta',meta)}catch(e){showToast('KHÔNG THỂ LƯU DỮ LIỆU TRÊN TRÌNH DUYỆT')}}
+function saveMeta(){try{localStorage.setItem(sfAccountStorageKey(META_KEY),JSON.stringify(meta));idbWrite('meta',meta);sfQueueGoogleSave()}catch(e){showToast('KHÔNG THỂ LƯU DỮ LIỆU TRÊN TRÌNH DUYỆT')}}
 function serializableRun(){if(!player||!['playing','paused','upgrade'].includes(state))return null;return {version:APP_VERSION,savedAt:Date.now(),state:'playing',pendingUpgrade:state==='upgrade'?currentUpgradeMode:null,player,selectedRaceId:player.raceId,elapsed,score,wave,level,xp,xpNeed,spawnTimer,bossSpawned,boss,autoPackActive,waveMobTarget,waveSpawned,waveKills,invuln,kills,pendingLevels,pendingRelics,scrapEarnedThisRun,autoSkip,player2:player2?{...player2}:(pendingPlayer2Restore?{...pendingPlayer2Restore}:null),enemies,bullets,enemyBullets,particles,orbs,pickups,drones,missiles,blackHoles,lightningFx,pulseWaves,blastFx,dashEchoes,evolutionBursts,waterBolts,meteorStrikes,meteorBursts,arrows,prismBeams,tsunamiWaves,cycloneVortices,thermalProjectiles,meteorFireZones,lightningZones,raceEffects,baguaShockwaves,ultimateDamageTimer:player.ultimateDamageTimer||0}} 
-function saveRunSnapshot(silent=false){try{const snap=serializableRun();if(!snap)return false;const raw=JSON.stringify(snap);localStorage.setItem(sfAccountStorageKey(SAVE_KEY),raw);idbWrite('run',snap);if($('saveStatusText'))$('saveStatusText').textContent='ĐÃ LƯU · '+new Date().toLocaleTimeString();$('continueBtn').classList.remove('hidden');return true}catch(e){if(!silent)showToast('LƯU THẤT BẠI · BỘ NHỚ TRÌNH DUYỆT ĐẦY');return false}}
-function clearRunSnapshot(){try{localStorage.removeItem(sfAccountStorageKey(SAVE_KEY))}catch(e){}idbWrite('run',null);$('continueBtn').classList.add('hidden')}
+function saveRunSnapshot(silent=false){try{const snap=serializableRun();if(!snap)return false;const raw=JSON.stringify(snap);localStorage.setItem(sfAccountStorageKey(SAVE_KEY),raw);idbWrite('run',snap);sfQueueGoogleSave();if($('saveStatusText'))$('saveStatusText').textContent='ĐÃ LƯU · '+new Date().toLocaleTimeString();$('continueBtn').classList.remove('hidden');return true}catch(e){if(!silent)showToast('LƯU THẤT BẠI · BỘ NHỚ TRÌNH DUYỆT ĐẦY');return false}}
+function clearRunSnapshot(){try{localStorage.removeItem(sfAccountStorageKey(SAVE_KEY))}catch(e){}idbWrite('run',null);$('continueBtn').classList.add('hidden');sfQueueGoogleSave()}
 async function restoreRun(){let snap=null;try{const raw=localStorage.getItem(sfAccountStorageKey(SAVE_KEY));if(raw)snap=JSON.parse(raw)}catch(e){}if(!snap){try{snap=await idbRead('run');if(snap){try{localStorage.setItem(sfAccountStorageKey(SAVE_KEY),JSON.stringify(snap))}catch(e){}}}catch(e){snap=null}}if(!snap)return false;try{player=snap.player;applyRaceSealBonuses(player);player.awakenedSkills=player.awakenedSkills||{};player.awakenedSkillCd=player.awakenedSkillCd||{};player.raceAugments=player.raceAugments||{};selectedRaceId=player.raceId||snap.selectedRaceId||'cultivator';player.raceId=selectedRaceId;player.awakenedSkills=player.awakenedSkills||{};player.awakenedSkillCd=player.awakenedSkillCd||{};player.raceAugments=player.raceAugments||{};player.raceCd=player.raceCd??2.2;player.racePassiveTimer=player.racePassiveTimer??5;player.damageBuffUntil=player.damageBuffUntil||0;raceEffects=snap.raceEffects||[];player.primaryDamageMult=player.primaryDamageMult??.70;player.bowLevel=player.bowLevel||0;player.bowCd=player.bowCd??2.2;player.phaseLevel=player.phaseLevel||0;player.phaseCd=player.phaseCd??5.2;player.tsunamiCd=player.tsunamiCd??10;player.thermalLevel=player.thermalLevel||0;player.thermalCd=player.thermalCd??2.4;player.cycloneLevel=player.cycloneLevel||0;player.cycloneCd=player.cycloneCd??3.1;player.kineticLevel=player.kineticLevel||0;player.elementResist=Object.assign({kinetic:0,fire:0,water:0,ice:0,lightning:0,earth:0,void:0,arcane:0,toxic:0,wind:0},player.elementResist||{});elapsed=snap.elapsed||0;score=snap.score||0;wave=clamp(snap.wave||1,1,MAX_WAVES);level=snap.level||1;xp=snap.xp||0;xpNeed=snap.xpNeed||8;spawnTimer=snap.spawnTimer??1;bossSpawned=snap.bossSpawned||{};boss=snap.boss||null;autoPackActive=!!snap.autoPackActive;waveMobTarget=snap.waveMobTarget??(isBossWave(wave)?0:waveMobQuota(wave));waveSpawned=snap.waveSpawned??Math.min(waveMobTarget,(snap.enemies||[]).length);waveKills=snap.waveKills||0;baguaShockwaves=snap.baguaShockwaves||[];player.ultimateRotation=player.ultimateRotation||0;player.ultimateLastTurn=player.ultimateLastTurn||0;invuln=snap.invuln||0;kills=snap.kills||0;pendingLevels=snap.pendingLevels||0;pendingRelics=snap.pendingRelics||0;scrapEarnedThisRun=snap.scrapEarnedThisRun||0;autoSkip=snap.autoSkip!==false;enemies=snap.enemies||[];enemies.forEach(e=>{if(e.spawnedWave==null)e.spawnedWave=wave});bullets=snap.bullets||[];enemyBullets=snap.enemyBullets||[];particles=snap.particles||[];orbs=snap.orbs||[];pickups=snap.pickups||[];drones=snap.drones||[];missiles=snap.missiles||[];blackHoles=snap.blackHoles||[];lightningFx=snap.lightningFx||[];pulseWaves=snap.pulseWaves||[];blastFx=snap.blastFx||[];dashEchoes=snap.dashEchoes||[];evolutionBursts=snap.evolutionBursts||[];waterBolts=snap.waterBolts||[];meteorStrikes=snap.meteorStrikes||[];meteorBursts=snap.meteorBursts||[];arrows=snap.arrows||[];prismBeams=snap.prismBeams||[];tsunamiWaves=snap.tsunamiWaves||[];cycloneVortices=snap.cycloneVortices||[];thermalProjectiles=snap.thermalProjectiles||[];meteorFireZones=snap.meteorFireZones||[];lightningZones=snap.lightningZones||[];pendingPlayer2Restore=snap.player2?{...snap.player2}:null;const connectedHost=multiplayer.role==='host'&&multiplayer.connected;const scaleCoopHp=(factor)=>{for(const e of enemies){e.hp=Math.max(1,e.hp*factor);e.maxHp=Math.max(1,e.maxHp*factor)}if(boss){boss.hp=Math.max(1,boss.hp*factor);boss.maxHp=Math.max(1,boss.maxHp*factor)}};if(pendingPlayer2Restore){if(connectedHost){if(pendingPlayer2Restore._needsCoopScaling)scaleCoopHp(2.5);player2=makePartner()}else{if(!pendingPlayer2Restore._needsCoopScaling)scaleCoopHp(1/2.5);pendingPlayer2Restore._needsCoopScaling=true;player2=null}}else{if(connectedHost){scaleCoopHp(2.5);player2=makePartner()}else player2=null}state='playing';setState('playing');$('menu').classList.add('hidden');$('pauseOverlay').classList.add('hidden');$('endOverlay').classList.add('hidden');$('hangarOverlay').classList.add('hidden');$('equipmentOverlay').classList.add('hidden');$('updateCenterOverlay')?.classList.add('hidden');updateAutoSkipButton();$('bossHud').style.display=boss?'block':'none';updateHud();last=performance.now();if(snap.pendingUpgrade)openUpgrade(snap.pendingUpgrade);showToast('ĐÃ KHÔI PHỤC NHIỆM VỤ · WAVE '+wave+(pendingPlayer2Restore?' · P2 SẼ KHÔI PHỤC KHI KẾT NỐI LẠI CO-OP':''));return true}catch(e){console.error('Restore failed',e);return false}}
 function exportBackup(){const payload={app:'STARFALL_LAST_SIGNAL',version:APP_VERSION,createdAt:new Date().toISOString(),meta,run:localStorage.getItem(sfAccountStorageKey(SAVE_KEY))||null,settings:{autoSkip}};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='STARFALL_BACKUP_'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);if($('updateMessage'))$('updateMessage').textContent='Đã tạo file sao lưu JSON. Hãy cất file này ở nơi an toàn trước khi thay game.'}
 function importBackupFile(file){if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const p=JSON.parse(reader.result);if(p.app!=='STARFALL_LAST_SIGNAL'||!p.meta)throw new Error('Sai định dạng');localStorage.setItem(sfAccountStorageKey(META_KEY),JSON.stringify(p.meta));if(p.run)localStorage.setItem(sfAccountStorageKey(SAVE_KEY),p.run);if(p.settings&&typeof p.settings.autoSkip==='boolean')localStorage.setItem('starfallAutoSkip',String(p.settings.autoSkip));if($('updateMessage'))$('updateMessage').textContent='Nhập dữ liệu thành công. Game sẽ tải lại để áp dụng bản sao lưu.';setTimeout(()=>location.reload(),700)}catch(e){if($('updateMessage'))$('updateMessage').textContent='Không thể nhập file này. Hãy chọn bản sao lưu STARFALL JSON hợp lệ.'}};reader.readAsText(file)}
@@ -3489,9 +3520,239 @@ if($('updateMessage'))$('updateMessage').textContent='STARFALL: LAST SIGNAL · A
 // its Data Module stores progress for guests and syncs it when they sign in.
 if($('updateMessage'))$('updateMessage').textContent='STARFALL: LAST SIGNAL · AUTO-SAVE ACTIVE';
 
+// ===== STARFALL 4.14.0 — Google sign-in + cross-device cloud saves =====
+const SF_SUPABASE_URL='https://vhxnixwpmkcxjszphtcr.supabase.co';
+const SF_SUPABASE_PUBLISHABLE_KEY='sb_publishable_LrmGoK-ji6HH-8QxD2l3cQ_AMLIOh74';
+const SF_ACCOUNT_ENDPOINT=SF_SUPABASE_URL+'/functions/v1/starfall-account';
+const SF_GOOGLE_SAVE_KEYS=[META_KEY,SAVE_KEY,'starfallAutoSkip','starfallBest'];
+let sfSupabase=null,sfAuthSession=null,sfAccountProfile=null,sfAccountUpdatedAt=null,sfAccountReady=false;
+let sfAccountHandlingUser='',sfAccountHandlePromise=null,sfAccountSyncTimer=0,sfAccountSyncBusy=false,sfAccountSyncQueued=false;
+let sfAccountConflictPending=null,sfAccountRestoreInProgress=false,sfAccountSuppressQueue=false;
+
+function sfAccountText(id,value){const e=$(id);if(e)e.textContent=String(value??'')}
+function sfSetAccountBusy(busy){const login=$('sfGoogleLoginBtn'),sync=$('sfAccountSyncBtn');if(login)login.disabled=!!busy;if(sync)sync.disabled=!!busy}
+function sfUpdateAccountUi(){
+ const signed=!!(sfAuthSession&&sfAuthSession.user);
+ const login=$('sfGoogleLoginBtn'),sync=$('sfAccountSyncBtn'),logout=$('sfAccountLogoutBtn');
+ if(login)login.classList.toggle('hidden',signed);
+ if(sync)sync.classList.toggle('hidden',!signed);
+ if(logout)logout.classList.toggle('hidden',!signed);
+ if(!signed){sfAccountText('sfAccountStatus','ĐANG LƯU TRÊN THIẾT BỊ NÀY');sfAccountText('sfAccountHint','Đăng nhập Google để mang tiến trình sang máy khác. Chơi khách vẫn bình thường.');return}
+ const email=sfAuthSession.user.email||'Tài khoản Google';
+ sfAccountText('sfAccountStatus',sfAccountConflictPending?'CẦN CHỌN BẢN SAVE':('ĐÃ KẾT NỐI · '+email));
+ sfAccountText('sfAccountHint',sfAccountConflictPending?'Hai nơi có tiến trình khác nhau. Chọn bản muốn giữ để tránh ghi đè nhầm.':(sfAccountReady?'Save tự đồng bộ lên Google sau khi tiến trình thay đổi.':'Đang xác minh hồ sơ và chuẩn bị đồng bộ...'));
+}
+function sfLoadSupabaseSdk(){
+ if(window.supabase?.createClient)return Promise.resolve(true);
+ return new Promise(resolve=>{
+  const old=document.querySelector('script[data-starfall-supabase]');
+  if(old){old.addEventListener('load',()=>resolve(!!window.supabase?.createClient),{once:true});old.addEventListener('error',()=>resolve(false),{once:true});return}
+  const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1';script.async=true;script.dataset.starfallSupabase='1';
+  const timer=setTimeout(()=>resolve(!!window.supabase?.createClient),12000);
+  script.onload=()=>{clearTimeout(timer);resolve(!!window.supabase?.createClient)};
+  script.onerror=()=>{clearTimeout(timer);resolve(false)};
+  document.head.appendChild(script);
+ });
+}
+function sfEnsureSupabase(){
+ if(sfSupabase)return sfSupabase;
+ if(!window.supabase?.createClient)throw new Error('Không tải được thư viện đăng nhập. Hãy kiểm tra kết nối Internet rồi thử lại.');
+ sfSupabase=window.supabase.createClient(SF_SUPABASE_URL,SF_SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}});
+ sfSupabase.auth.onAuthStateChange((event,session)=>{
+  if(session){sfAuthSession=session;sfUpdateAccountUi();setTimeout(()=>sfHandleGoogleSession(session).catch(err=>sfShowAccountError(err)),0)}
+  else if(event==='SIGNED_OUT'){sfAuthSession=null;sfAccountProfile=null;sfAccountUpdatedAt=null;sfAccountReady=false;sfAccountHandlingUser='';sfAccountConflictPending=null;sfUpdateAccountUi()}
+ });
+ return sfSupabase;
+}
+async function sfGoogleLogin(){
+ try{
+  sfSetAccountBusy(true);sfAccountText('sfAccountStatus','ĐANG MỞ ĐĂNG NHẬP GOOGLE...');
+  if(!await sfLoadSupabaseSdk())throw new Error('Không tải được thư viện đăng nhập từ CDN. Hãy thử lại khi có Internet.');
+  const client=sfEnsureSupabase();
+  const redirectTo=window.location.origin+window.location.pathname;
+  const {error}=await client.auth.signInWithOAuth({provider:'google',options:{redirectTo,queryParams:{prompt:'select_account'}}});
+  if(error)throw error;
+ }catch(err){sfShowAccountError(err);sfSetAccountBusy(false)}
+}
+function sfShowAccountError(err){
+ const message=err?.message||String(err||'Lỗi đăng nhập không xác định.');
+ console.error('STARFALL Google account:',err);
+ sfAccountText('sfAccountStatus','CHƯA KẾT NỐI GOOGLE');
+ sfAccountText('sfAccountHint',message+' Nếu báo provider chưa bật, cần cấu hình Google OAuth trong Supabase.');
+ showToast('GOOGLE SAVE · '+message.slice(0,90));
+}
+async function sfAccountRequest(action,extra={},session=sfAuthSession){
+ if(!session?.access_token)throw new Error('Phiên đăng nhập đã hết hạn. Hãy đăng nhập Google lại.');
+ const response=await fetch(SF_ACCOUNT_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':SF_SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({action,...extra})});
+ const data=await response.json().catch(()=>({error:'Máy chủ trả về dữ liệu không đọc được.'}));
+ if(!response.ok||data.ok===false){const error=new Error(data.error||('STARFALL cloud error '+response.status));error.status=response.status;error.payload=data;throw error}
+ return data;
+}
+function sfNormalizeCloudSnapshot(value,updatedAt=null){
+ if(value&&typeof value==='object'&&value.storage&&typeof value.storage==='object')return {schemaVersion:1,app:'STARFALL_LAST_SIGNAL',version:value.version||APP_VERSION,savedAt:Number(value.savedAt)||0,storage:value.storage,serverUpdatedAt:updatedAt||value.serverUpdatedAt||null};
+ const legacy=value&&typeof value==='object'?value:{};const storage={};
+ for(const key of SF_GOOGLE_SAVE_KEYS){if(legacy[key]!==undefined&&legacy[key]!==null)storage[key]=String(legacy[key])}
+ if(legacy.meta&&storage[META_KEY]===undefined)storage[META_KEY]=JSON.stringify(legacy.meta);
+ if(legacy.run&&storage[SAVE_KEY]===undefined)storage[SAVE_KEY]=typeof legacy.run==='string'?legacy.run:JSON.stringify(legacy.run);
+ return {schemaVersion:1,app:'STARFALL_LAST_SIGNAL',version:APP_VERSION,savedAt:Number(value?.savedAt)||0,storage,serverUpdatedAt:updatedAt||null};
+}
+async function sfCaptureLocalCloudSave(flush=false){
+ if(flush){sfAccountSuppressQueue=true;try{saveMeta();if(['playing','paused','upgrade'].includes(state))saveRunSnapshot(true)}finally{sfAccountSuppressQueue=false}}
+ const storage={};
+ for(const key of SF_GOOGLE_SAVE_KEYS){try{const value=localStorage.getItem(key);if(value!==null)storage[key]=String(value)}catch(e){}}
+ // The previous builds also kept a recovery copy in IndexedDB; import it if localStorage is absent.
+ if(storage[META_KEY]===undefined){try{const value=await idbRead('meta');if(value)storage[META_KEY]=JSON.stringify(value)}catch(e){}}
+ if(storage[SAVE_KEY]===undefined){try{const value=await idbRead('run');if(value)storage[SAVE_KEY]=JSON.stringify(value)}catch(e){}}
+ return {schemaVersion:1,app:'STARFALL_LAST_SIGNAL',version:APP_VERSION,savedAt:Date.now(),storage};
+}
+function sfSnapshotHasProgress(snapshot){
+ const st=snapshot?.storage||{};if(st[SAVE_KEY])return true;
+ const best=Number(st.starfallBest||0);if(best>0)return true;
+ let m={};try{m=JSON.parse(st[META_KEY]||'{}')}catch(e){}
+ if(Number(m.scrap)>0||Number(m.damage)>0||Number(m.hull)>0||Number(m.thrusters)>0||Number(m.cooling)>0||Number(m.magnet)>0||Number(m.scavenger)>0||Number(m.capacitor)>0||Number(m.reactor)>0)return true;
+ if((m.gearInventory||[]).length||Object.keys(m.equipped||{}).length||Object.keys(m.bossPity||{}).length||Object.keys(m.worldBossClaims||{}).length||Object.keys(m.raceSealProgress||{}).length||Object.keys(m.raceSealUnlocked||{}).length)return true;
+ return false;
+}
+function sfSnapshotComparable(snapshot){
+ const st={...(snapshot?.storage||{})};
+ if(st[SAVE_KEY]){try{const run=JSON.parse(st[SAVE_KEY]);delete run.savedAt;delete run.version;st[SAVE_KEY]=JSON.stringify(run)}catch(e){}}
+ return JSON.stringify(st,Object.keys(st).sort());
+}
+function sfSnapshotsEqual(a,b){return sfSnapshotComparable(a)===sfSnapshotComparable(b)}
+function sfSnapshotSummary(snapshot){
+ const st=snapshot?.storage||{};let m={},run=null;try{m=JSON.parse(st[META_KEY]||'{}')}catch(e){}try{run=JSON.parse(st[SAVE_KEY]||'null')}catch(e){}
+ const best=Number(st.starfallBest||0),scrap=Number(m.scrap||0),wave=Number(run?.wave||0),level=Number(run?.level||0);
+ return ['Phế liệu: '+scrap.toLocaleString('vi-VN'),'Hangar: '+(Number(m.damage||0)+Number(m.hull||0)+Number(m.thrusters||0)+Number(m.cooling||0)+Number(m.magnet||0)+Number(m.scavenger||0)+Number(m.capacitor||0)+Number(m.reactor||0))+' nâng cấp','Kỷ lục: '+best.toLocaleString('vi-VN'),wave?'Nhiệm vụ đang lưu: Wave '+wave+' · Lv '+level:'Không có nhiệm vụ đang dở'].join(' · ');
+}
+async function sfBackupBothSnapshots(localSnapshot,cloudSnapshot){
+ const db=await openSaveDB();if(!db)return false;
+ return new Promise(resolve=>{try{const tx=db.transaction(IDB_STORE,'readwrite');tx.objectStore(IDB_STORE).put({createdAt:new Date().toISOString(),local:localSnapshot,google:cloudSnapshot},'google-backup-'+Date.now());tx.oncomplete=()=>resolve(true);tx.onerror=()=>resolve(false)}catch(e){resolve(false)}});
+}
+async function sfApplyCloudSnapshot(snapshot){
+ const st=snapshot?.storage||{};sfAccountRestoreInProgress=true;sfAccountSuppressQueue=true;
+ try{
+  for(const key of SF_GOOGLE_SAVE_KEYS){const value=st[key];try{if(value===undefined||value===null)localStorage.removeItem(key);else localStorage.setItem(key,String(value))}catch(e){throw new Error('Không thể ghi save vào trình duyệt: '+key)}}
+  try{const savedMeta=JSON.parse(st[META_KEY]||'{}');idbWrite('meta',savedMeta)}catch(e){}
+  try{const savedRun=JSON.parse(st[SAVE_KEY]||'null');idbWrite('run',savedRun)}catch(e){}
+  meta=loadMeta();autoSkip=localStorage.getItem('starfallAutoSkip')!=='false';
+  if($('bestScore'))$('bestScore').textContent=Number(localStorage.getItem('starfallBest')||0).toLocaleString('en-US');
+  updateAutoSkipButton();renderHangar();renderEquipment();
+  $('continueBtn')?.classList.toggle('hidden',!localStorage.getItem(SAVE_KEY));
+ }finally{sfAccountSuppressQueue=false;sfAccountRestoreInProgress=false}
+}
+function sfOpenSaveConflict(localSnapshot,cloudSnapshot,updatedAt){
+ sfAccountConflictPending={local:localSnapshot,cloud:cloudSnapshot,updatedAt};
+ sfAccountText('sfDeviceSaveSummary',sfSnapshotSummary(localSnapshot));
+ sfAccountText('sfGoogleSaveSummary',sfSnapshotSummary(cloudSnapshot));
+ $('sfSaveChoiceOverlay')?.classList.remove('hidden');sfUpdateAccountUi();
+}
+async function sfHandleSaveConflict(error,localSnapshot){
+ const remote=sfNormalizeCloudSnapshot(error?.payload?.saveData,error?.payload?.updatedAt);
+ sfOpenSaveConflict(localSnapshot,remote,error?.payload?.updatedAt||null);
+}
+async function sfResolveSaveConflict(choice){
+ const pending=sfAccountConflictPending;if(!pending||sfAccountSyncBusy)return;
+ sfAccountSyncBusy=true;sfSetAccountBusy(true);
+ try{
+  await sfBackupBothSnapshots(pending.local,pending.cloud);
+  if(choice==='device'){
+   const saved=await sfAccountRequest('save',{saveData:pending.local,expectedUpdatedAt:pending.updatedAt});
+   sfAccountUpdatedAt=saved.updatedAt;sfAccountProfile={...sfAccountProfile,username:saved.username};
+  }else{
+   await sfApplyCloudSnapshot(pending.cloud);sfAccountUpdatedAt=pending.updatedAt;
+  }
+  sfAccountConflictPending=null;sfAccountReady=true;$('sfSaveChoiceOverlay')?.classList.add('hidden');sfUpdateAccountUi();
+  showToast(choice==='device'?'ĐÃ LƯU TIẾN TRÌNH THIẾT BỊ LÊN GOOGLE':'ĐÃ KHÔI PHỤC TIẾN TRÌNH GOOGLE');
+ }catch(err){
+  if(err?.status===409){await sfHandleSaveConflict(err,await sfCaptureLocalCloudSave(false))}
+  else sfShowAccountError(err);
+ }finally{sfAccountSyncBusy=false;sfSetAccountBusy(false);sfUpdateAccountUi()}
+}
+async function sfHandleGoogleSession(session){
+ if(!session?.user)return;sfAuthSession=session;sfUpdateAccountUi();
+ if(sfAccountHandlingUser===session.user.id&&sfAccountReady)return;
+ if(sfAccountHandlePromise)return sfAccountHandlePromise;
+ sfAccountHandlePromise=(async()=>{
+  sfAccountText('sfAccountStatus','ĐANG KIỂM TRA SAVE GOOGLE...');
+  const result=await sfAccountRequest('bootstrap',{},session);
+  sfAccountProfile=result;sfAccountUpdatedAt=result.updatedAt||null;sfAccountHandlingUser=session.user.id;
+  const cloud=sfNormalizeCloudSnapshot(result.saveData,result.updatedAt);
+  const local=await sfCaptureLocalCloudSave(false);
+  const localHas=sfSnapshotHasProgress(local),cloudHas=sfSnapshotHasProgress(cloud);
+  if(localHas&&cloudHas&&!sfSnapshotsEqual(local,cloud)){
+   sfOpenSaveConflict(local,cloud,result.updatedAt);return;
+  }
+  if(localHas&&!cloudHas){
+   try{const saved=await sfAccountRequest('save',{saveData:local,expectedUpdatedAt:sfAccountUpdatedAt},session);sfAccountUpdatedAt=saved.updatedAt;}
+   catch(err){if(err?.status===409){await sfHandleSaveConflict(err,local);return}throw err}
+  }else if(cloudHas&&!localHas){
+   await sfBackupBothSnapshots(local,cloud);await sfApplyCloudSnapshot(cloud);
+  }
+  sfAccountReady=true;sfUpdateAccountUi();
+ })();
+ try{await sfAccountHandlePromise}catch(err){sfAccountHandlingUser='';throw err}finally{sfAccountHandlePromise=null}
+}
+function sfQueueGoogleSave(){
+ if(sfAccountSuppressQueue||sfAccountRestoreInProgress||!sfAuthSession||!sfAccountReady||sfAccountConflictPending)return;
+ if(sfAccountSyncTimer)clearTimeout(sfAccountSyncTimer);
+ sfAccountSyncTimer=setTimeout(()=>{sfAccountSyncTimer=0;sfSyncGoogleSave(true).catch(err=>sfShowAccountError(err))},4500);
+}
+async function sfSyncGoogleSave(silent=false){
+ if(!sfAuthSession||!sfAccountReady||sfAccountConflictPending)return;
+ if(sfAccountSyncBusy){sfAccountSyncQueued=true;return}
+ sfAccountSyncBusy=true;sfSetAccountBusy(true);
+ try{
+  const local=await sfCaptureLocalCloudSave(true);
+  const result=await sfAccountRequest('save',{saveData:local,expectedUpdatedAt:sfAccountUpdatedAt});
+  sfAccountUpdatedAt=result.updatedAt;sfAccountProfile={...sfAccountProfile,username:result.username};
+  if(!silent)showToast('ĐÃ ĐỒNG BỘ SAVE LÊN GOOGLE');
+ }catch(err){
+  if(err?.status===409){await sfHandleSaveConflict(err,await sfCaptureLocalCloudSave(false));return}
+  throw err;
+ }finally{
+  sfAccountSyncBusy=false;sfSetAccountBusy(false);sfUpdateAccountUi();
+  if(sfAccountSyncQueued){sfAccountSyncQueued=false;sfQueueGoogleSave()}
+ }
+}
+async function sfSignOutGoogle(){
+ if(!sfSupabase)return;try{await sfSupabase.auth.signOut();showToast('ĐÃ ĐĂNG XUẤT GOOGLE · SAVE TRÊN MÁY VẪN ĐƯỢC GIỮ')}catch(err){sfShowAccountError(err)}
+}
+async function sfInitializeGoogleAccount(){
+ const login=$('sfGoogleLoginBtn'),sync=$('sfAccountSyncBtn'),logout=$('sfAccountLogoutBtn');
+ if(login)login.onclick=sfGoogleLogin;
+ if(sync)sync.onclick=()=>{if(sfAccountConflictPending)sfOpenSaveConflict(sfAccountConflictPending.local,sfAccountConflictPending.cloud,sfAccountConflictPending.updatedAt);else sfSyncGoogleSave(false).catch(err=>sfShowAccountError(err))};
+ if(logout)logout.onclick=sfSignOutGoogle;
+ $('sfCloudUseDeviceBtn').onclick=()=>sfResolveSaveConflict('device');
+ $('sfCloudUseGoogleBtn').onclick=()=>sfResolveSaveConflict('google');
+ $('sfCloudChoiceCloseBtn').onclick=()=>{$('sfSaveChoiceOverlay').classList.add('hidden');sfUpdateAccountUi()};
+ sfUpdateAccountUi();
+ try{
+  if(!await sfLoadSupabaseSdk())throw new Error('Thư viện Google save không tải được. Game vẫn chơi và lưu cục bộ bình thường.');
+  const client=sfEnsureSupabase();
+  const {data,error}=await client.auth.getSession();if(error)throw error;
+  if(data.session)await sfHandleGoogleSession(data.session);
+ }catch(err){sfAccountText('sfAccountHint','Save cục bộ vẫn hoạt động. Đăng nhập Google cần cấu hình OAuth và kết nối Internet.');console.warn('STARFALL Google account initialization:',err)}
+}
+void sfInitializeGoogleAccount();
+
 
 })();
 </script>
+
+
+<div class="overlay hidden" id="sfSaveChoiceOverlay" style="z-index:90" role="dialog" aria-modal="true" aria-labelledby="sfSaveChoiceTitle">
+ <div class="panel sf-save-choice-panel">
+  <div class="logo-kicker">STARFALL CLOUD VAULT · SAVE CHECK</div>
+  <h2 class="section-title" id="sfSaveChoiceTitle">CHỌN TIẾN TRÌNH MUỐN GIỮ</h2>
+  <p class="section-sub" id="sfSaveChoiceIntro">Thiết bị này và tài khoản Google đều có dữ liệu. Hãy chọn bản bạn muốn tiếp tục sử dụng.</p>
+  <div class="sf-save-choice-grid">
+   <div class="sf-save-choice"><b>SAVE TRÊN THIẾT BỊ</b><span id="sfDeviceSaveSummary">Đang đọc dữ liệu...</span><button class="btn primary" id="sfCloudUseDeviceBtn" type="button">DÙNG BẢN TRÊN MÁY NÀY</button></div>
+   <div class="sf-save-choice"><b>SAVE TRÊN GOOGLE</b><span id="sfGoogleSaveSummary">Đang đọc dữ liệu...</span><button class="btn primary" id="sfCloudUseGoogleBtn" type="button">DÙNG BẢN GOOGLE</button></div>
+  </div>
+  <p class="sf-save-choice-note">Trước khi thay thế, STARFALL sẽ lưu bản dự phòng của cả hai phía trong bộ nhớ trình duyệt này. Cài đặt đồ họa và âm thanh vẫn giữ riêng trên từng thiết bị.</p>
+  <div class="btnrow" style="margin-top:14px"><button class="btn secondary" id="sfCloudChoiceCloseBtn" type="button">ĐỂ SAU</button></div>
+ </div>
+</div>
 
 </body>
 </html>
