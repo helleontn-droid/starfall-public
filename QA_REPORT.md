@@ -1,11 +1,13 @@
-# STARFALL: LAST SIGNAL 4.14.0 — QA report
+# STARFALL: LAST SIGNAL 4.15.0 — QA report
 
 Audit date: 2026-12-18
 
 ## Changes
 
-- Added optional Google sign-in using Supabase Auth OAuth with the PKCE flow.
-- Guest mode and existing browser-local saves remain available without an account.
+- Added mandatory Google sign-in using Supabase Auth OAuth with the PKCE flow.
+- A full-screen authentication gate blocks the menu and gameplay until the Google session is verified and the player's STARFALL profile/save bootstrap completes.
+- Keyboard gameplay controls are ignored until authentication is ready. Signing out returns the user to the authentication gate.
+- No guest-play bypass is provided. Local and IndexedDB data remain as recovery/cache data but do not unlock the game.
 - The existing CrazyGames Data Module adapter remains in place; Google is an additional save option.
 - The account bootstrap endpoint validates the Supabase access token server-side, creates a STARFALL profile for a first-time Google user, and reads the profile's existing `save_data` field.
 - Google cloud saves contain the existing hangar/meta data, resumable run, auto-skip setting and best score. No Google Drive permission or scope is requested.
@@ -14,26 +16,20 @@ Audit date: 2026-12-18
 - Save requests include the last observed `updated_at`; the Edge Function checks for a newer server save and returns a conflict response rather than knowingly overwriting a newer copy. This is a read-then-write guard, not a fully atomic database compare-and-swap; a very narrow simultaneous-write race is not ruled out.
 - Graphics and sound preferences remain device-local. Signing out does not delete local browser progress.
 
-## Static QA performed on the delivered 4.14.0 HTML and ZIP
+## Source review and checks for the 4.15.0 HTML
 
-- HTML size: 2,662,525 bytes (2,650,224 Unicode characters).
-- Embedded JavaScript: `node --check` passed.
-- HTML IDs: 152 total, 152 unique, no duplicates.
-- HTML includes the Google sign-in UI, OAuth call, manual sync/sign-out controls, and save-conflict selection dialog.
-- Client HTML contains the Supabase publishable key only; no service-role/secret key was embedded.
-- ZIP contains exactly one root `index.html`.
-- ZIP CRC/integrity check passed, and the ZIP's `index.html` is byte-for-byte identical to the standalone HTML.
+- Source review confirms the 4.15.0 build includes a visible-by-default full-screen Google sign-in gate.
+- The gate is hidden only after a Google user session is present, the profile bootstrap succeeds, and any save conflict has been resolved.
+- The main keyboard handler returns before processing gameplay input while authentication is not ready.
+- The existing Google OAuth, profile bootstrap, cloud save, save-conflict resolution, manual sync, and sign-out handlers remain in place.
+- The browser source contains the Supabase publishable key; no Google Client Secret or Supabase service-role key is embedded.
+- This is a source-level review, not a browser execution or end-to-end OAuth test. Live Google sign-in remains blocked until the OAuth provider is configured.
 
-### File checksums
-
-- HTML SHA-256: `5f6f8c718b28a692e421e24de4715e7e1a2222f41a148ad0564d5163f66a45e8`
-- ZIP SHA-256: `a89a197ec136aa365de7f8ccbde161fa58bc2499a626958678de23b6630c9379`
-
-## Backend status and remaining verification
+### Backend status and remaining verification
 
 - Supabase project `STARFALL` is `ACTIVE_HEALTHY`.
 - Edge Function `starfall-account` is active at version 10. It contains the authenticated profile-bootstrap action and a stale-save check for Google cloud writes.
-- The browser Google OAuth flow has not been validated end-to-end in a real Google session. Google OAuth Web Client ID/Secret and the application redirect allowlist must be configured/verified in Google Cloud and Supabase. These credentials were not supplied to this build session and have not been embedded in source.
+- The browser Google OAuth flow has not been validated end-to-end in a real Google session. Because authentication is now mandatory, the game remains locked until the owner configures and verifies the Google OAuth Web Client ID/Secret and application redirect allowlist in Google Cloud and Supabase. These credentials were not supplied to this build session and have not been embedded in source.
 - Required Google OAuth callback URI: `https://vhxnixwpmkcxjszphtcr.supabase.co/auth/v1/callback`.
 - Google OAuth Authorized JavaScript origins: `https://raw.githack.com` and, when GitHub Pages is enabled, `https://helleontn-droid.github.io`.
 - Add these exact application redirect URLs to Supabase Auth URL Configuration: `https://raw.githack.com/helleontn-droid/starfall-public/main/index.html` and, when enabled, `https://helleontn-droid.github.io/starfall-public/`.
