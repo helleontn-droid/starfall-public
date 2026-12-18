@@ -8,7 +8,7 @@ Audit date: 2026-12-18
 - A full-screen authentication gate blocks the menu and gameplay until the Google session is verified and the player's STARFALL profile/save bootstrap completes.
 - Keyboard gameplay controls are ignored until authentication is ready. Signing out returns the user to the authentication gate.
 - No guest-play bypass is provided. Local and IndexedDB data remain as recovery/cache data but do not unlock the game.
-- The existing CrazyGames Data Module adapter remains in place; Google is an additional save option.
+- The CrazyGames Data Module adapter remains in place for platform save compatibility; it does not bypass the mandatory Google sign-in gate.
 - The account bootstrap endpoint validates the Supabase access token server-side, creates a STARFALL profile for a first-time Google user, and reads the profile's existing `save_data` field.
 - Google cloud saves contain the existing hangar/meta data, resumable run, auto-skip setting and best score. No Google Drive permission or scope is requested.
 - A local IndexedDB recovery copy is checked when a legacy localStorage key is absent.
