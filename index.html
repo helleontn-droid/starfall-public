@@ -2608,7 +2608,7 @@ function drawSpaceMotion(t){
 
 // Ambient asteroid traffic: deterministic paths and low-cost geometry keep the map alive without particle spam.
 function drawAmbientAsteroids(t,menuMode=false){
- const count=menuMode?(qualityMode==='high'?9:qualityMode==='balanced'?6:3):(qualityMode==='high'?5:qualityMode==='balanced'?3:2);
+ const count=menuMode?(qualityMode==='high'?9:qualityMode==='balanced'?6:1):(qualityMode==='high'?5:qualityMode==='balanced'?3:2);
  ctx.save();ctx.globalCompositeOperation='screen';ctx.lineCap='round';
  for(let i=0;i<count;i++){
   const phase=((i*.173+t*(.030+(i%4)*.009))%1.16),travel=phase/1.16,dir=i%3===0?-1:1;
@@ -3553,7 +3553,7 @@ function draw(){let t=elapsed;const worldTransform=multiplayer.role==='guest'?ct
  if(state==='menu'){
   const previousQuality=qualityMode;qualityMode='performance';
   resetRenderState(0,0,null);ctx.save();
-  try{drawBackground(t);drawPlanetaryParallax(t);drawSpaceMotion(t);drawAmbientAsteroids(lobbyClock,true);drawLobbyStation(lobbyClock)}
+  try{drawBackground(t);drawSpaceMotion(t);drawLobbyStation(lobbyClock)}
   finally{ctx.restore();qualityMode=previousQuality}
   return;
  }
