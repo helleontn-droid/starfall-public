@@ -3549,7 +3549,15 @@ function drawSkillVisualOverhaul(t){
  ctx.restore();
 }
 
-function draw(){let t=elapsed;const worldTransform=multiplayer.role==='guest'?ctx.getTransform():null,shakeX=0,shakeY=0;resetRenderState(0,0,worldTransform);ctx.save();drawBackground(t);drawPlanetaryParallax(t);drawSpaceMotion(t);drawAmbientAsteroids(lobbyClock,state==='menu');if(state==='menu')drawLobbyStation(lobbyClock);try{drawRaceEffects()}catch(err){raceEffects=[];renderRecoveryCount++;if(renderRecoveryCount<=8)console.warn('STARFALL attack effect skipped to preserve actors',err);resetRenderState(shakeX,shakeY,worldTransform)}
+function draw(){let t=elapsed;const worldTransform=multiplayer.role==='guest'?ctx.getTransform():null,shakeX=0,shakeY=0;
+ if(state==='menu'){
+  const previousQuality=qualityMode;qualityMode='performance';
+  resetRenderState(0,0,null);ctx.save();
+  try{drawBackground(t);drawPlanetaryParallax(t);drawSpaceMotion(t);drawAmbientAsteroids(lobbyClock,true);drawLobbyStation(lobbyClock)}
+  finally{ctx.restore();qualityMode=previousQuality}
+  return;
+ }
+ resetRenderState(0,0,worldTransform);ctx.save();drawBackground(t);drawPlanetaryParallax(t);drawSpaceMotion(t);drawAmbientAsteroids(lobbyClock,false);try{drawRaceEffects()}catch(err){raceEffects=[];renderRecoveryCount++;if(renderRecoveryCount<=8)console.warn('STARFALL attack effect skipped to preserve actors',err);resetRenderState(shakeX,shakeY,worldTransform)}
  // Dấu lướt: bóng tàu mờ dần, màu thay đổi theo cấp tiến hóa Dash.
  for(const echo of dashEchoes){const ev=getSkillEvolution('dash'),color=ev.form?.color||'#73edff',fade=clamp(echo.life/echo.max,0,1);drawShipForm(echo.x,echo.y,echo.angle,Math.max(echo.tier,0),fade*.32,true);ctx.save();ctx.translate(echo.x,echo.y);ctx.rotate(echo.angle||0);ctx.globalAlpha=fade*.62;ctx.lineCap='round';for(let ribbon=0;ribbon<4;ribbon++){ctx.strokeStyle=ribbon%2?'#ffffff':color;ctx.shadowBlur=qualityMode==='high'?11+echo.tier*3:qualityMode==='balanced'?3:0;ctx.shadowColor=color;ctx.lineWidth=ribbon===0?3:1.2;ctx.beginPath();ctx.moveTo(-12,-7+ribbon*4.5);ctx.bezierCurveTo(-27,-13+ribbon*5,-42,-5+ribbon*4,-58-ribbon*7,Math.sin(elapsed*12+ribbon)*5+ribbon*3);ctx.stroke()}ctx.restore();ctx.save();ctx.globalAlpha=fade*.55;ctx.strokeStyle=color;ctx.shadowBlur=qualityMode==='high'?15:qualityMode==='balanced'?4:0;ctx.shadowColor=color;ctx.lineWidth=3;ctx.beginPath();ctx.arc(echo.x,echo.y,18+(echo.max-echo.life)*90,0,Math.PI*2);ctx.stroke();ctx.lineWidth=1;ctx.strokeStyle='#ffffff';ctx.beginPath();ctx.arc(echo.x,echo.y,13+(echo.max-echo.life)*78,0,Math.PI*2);ctx.stroke();ctx.restore()}
  // Sóng xung năng lượng E với nhiều vòng sáng theo hình thái Nova.
@@ -3816,17 +3824,31 @@ function sfUpdateAccountUi(){
  }
  sfUpdateAuthGate();
 }
+let sfSupabaseSdkPromise=null;
 function sfLoadSupabaseSdk(){
  if(window.supabase?.createClient)return Promise.resolve(true);
- return new Promise(resolve=>{
-  const old=document.querySelector('script[data-starfall-supabase]');
-  if(old){old.addEventListener('load',()=>resolve(!!window.supabase?.createClient),{once:true});old.addEventListener('error',()=>resolve(false),{once:true});return}
-  const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1';script.async=true;script.dataset.starfallSupabase='1';
-  const timer=setTimeout(()=>resolve(!!window.supabase?.createClient),12000);
-  script.onload=()=>{clearTimeout(timer);resolve(!!window.supabase?.createClient)};
-  script.onerror=()=>{clearTimeout(timer);resolve(false)};
-  document.head.appendChild(script);
+ if(sfSupabaseSdkPromise)return sfSupabaseSdkPromise;
+ sfSupabaseSdkPromise=new Promise(resolve=>{
+  const sources=[
+   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1',
+   'https://unpkg.com/@supabase/supabase-js@2.120.1/dist/umd/supabase.js'
+  ];
+  let index=0,settled=false,timer=0;
+  const finish=value=>{if(settled)return;settled=true;if(timer)clearTimeout(timer);sfSupabaseSdkPromise=null;resolve(!!value)};
+  const loadNext=()=>{
+   if(window.supabase?.createClient){finish(true);return}
+   if(index>=sources.length){finish(false);return}
+   const script=document.createElement('script');script.src=sources[index++];script.async=true;script.dataset.starfallSupabase='1';
+   let advanced=false;
+   const advance=()=>{if(advanced||settled)return;advanced=true;if(timer)clearTimeout(timer);loadNext()};
+   script.onload=()=>window.supabase?.createClient?finish(true):advance();
+   script.onerror=advance;
+   timer=setTimeout(()=>window.supabase?.createClient?finish(true):advance(),12000);
+   document.head.appendChild(script);
+  };
+  loadNext();
  });
+ return sfSupabaseSdkPromise;
 }
 function sfEnsureSupabase(){
  if(sfSupabase)return sfSupabase;
@@ -3840,12 +3862,26 @@ function sfEnsureSupabase(){
 }
 async function sfGoogleLogin(){
  try{
-  sfAuthGateError='';sfSetAccountBusy(true);sfAccountText('sfAccountStatus','ĐANG MỞ ĐĂNG NHẬP GOOGLE...');sfUpdateAuthGate();
-  if(!await sfLoadSupabaseSdk())throw new Error('Không tải được thư viện đăng nhập từ CDN. Hãy thử lại khi có Internet.');
+  sfAuthGateError='';sfSetAccountBusy(true);
+  sfAccountText('sfAccountStatus','ĐANG MỞ ĐĂNG NHẬP GOOGLE...');
+  sfAccountText('sfGateStatus','ĐANG KẾT NỐI GOOGLE...');
+  sfAccountText('sfGateHint','Đang chuẩn bị trang chọn tài khoản Google trong tab hiện tại.');
+  sfUpdateAuthGate();
+  if(!await sfLoadSupabaseSdk())throw new Error('Không tải được thư viện đăng nhập từ cả hai CDN. Hãy kiểm tra kết nối rồi thử lại.');
   const client=sfEnsureSupabase();
   const redirectTo=window.location.origin+window.location.pathname;
-  const {error}=await client.auth.signInWithOAuth({provider:'google',options:{redirectTo,queryParams:{prompt:'select_account'}}});
+  const {data,error}=await client.auth.signInWithOAuth({
+   provider:'google',
+   options:{redirectTo,queryParams:{prompt:'select_account'},skipBrowserRedirect:true}
+  });
   if(error)throw error;
+  if(!data?.url)throw new Error('Supabase không trả về đường dẫn đăng nhập Google. Hãy thử lại.');
+  const authUrl=new URL(data.url);
+  const expectedHost=new URL(SF_SUPABASE_URL).host;
+  if(authUrl.protocol!=='https:'||authUrl.host!==expectedHost||!authUrl.pathname.includes('/auth/v1/authorize'))throw new Error('Đường dẫn xác thực Google không hợp lệ. Đăng nhập đã được dừng để bảo vệ tài khoản.');
+  sfAccountText('sfGateStatus','ĐANG CHUYỂN TỚI GOOGLE...');
+  sfAccountText('sfGateHint','Trang chọn tài khoản Google sẽ mở ngay trong tab này.');
+  window.location.assign(authUrl.toString());
  }catch(err){sfShowAccountError(err);sfSetAccountBusy(false)}
 }
 function sfShowAccountError(err){
@@ -3991,7 +4027,12 @@ async function sfSyncGoogleSave(silent=false){
  }
 }
 async function sfSignOutGoogle(){
- if(!sfSupabase)return;try{await sfSupabase.auth.signOut();showToast('ĐÃ ĐĂNG XUẤT GOOGLE · SAVE TRÊN MÁY VẪN ĐƯỢC GIỮ')}catch(err){sfShowAccountError(err)}
+ if(!sfSupabase)return;
+ try{
+  await sfSupabase.auth.signOut();
+  $('sfSaveChoiceOverlay')?.classList.add('hidden');
+  showToast('ĐÃ ĐĂNG XUẤT GOOGLE · SAVE TRÊN MÁY VẪN ĐƯỢC GIỮ');
+ }catch(err){sfShowAccountError(err)}
 }
 async function sfInitializeGoogleAccount(){
  const login=$('sfGoogleLoginBtn'),sync=$('sfAccountSyncBtn'),logout=$('sfAccountLogoutBtn');
@@ -4003,7 +4044,7 @@ async function sfInitializeGoogleAccount(){
  if(logout)logout.onclick=sfSignOutGoogle;
  $('sfCloudUseDeviceBtn').onclick=()=>sfResolveSaveConflict('device');
  $('sfCloudUseGoogleBtn').onclick=()=>sfResolveSaveConflict('google');
- $('sfCloudChoiceCloseBtn').onclick=()=>{$('sfSaveChoiceOverlay').classList.add('hidden');sfUpdateAccountUi()};
+ $('sfCloudChoiceCloseBtn').onclick=()=>sfSignOutGoogle();
  sfUpdateAccountUi();
  try{
   if(!await sfLoadSupabaseSdk())throw new Error('Thư viện Google save không tải được. Game vẫn chơi và lưu cục bộ bình thường.');
@@ -4048,7 +4089,7 @@ if(document.readyState === 'loading'){
    <div class="sf-save-choice"><b>SAVE TRÊN GOOGLE</b><span id="sfGoogleSaveSummary">Đang đọc dữ liệu...</span><button class="btn primary" id="sfCloudUseGoogleBtn" type="button">DÙNG BẢN GOOGLE</button></div>
   </div>
   <p class="sf-save-choice-note">Trước khi thay thế, STARFALL sẽ lưu bản dự phòng của cả hai phía trong bộ nhớ trình duyệt này. Cài đặt đồ họa và âm thanh vẫn giữ riêng trên từng thiết bị.</p>
-  <div class="btnrow" style="margin-top:14px"><button class="btn secondary" id="sfCloudChoiceCloseBtn" type="button">ĐỂ SAU</button></div>
+  <div class="btnrow" style="margin-top:14px"><button class="btn secondary" id="sfCloudChoiceCloseBtn" type="button">ĐĂNG XUẤT & ĐỔI TÀI KHOẢN GOOGLE</button></div>
  </div>
 </div>
 
